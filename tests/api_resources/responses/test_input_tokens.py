@@ -35,6 +35,7 @@ class TestInputTokens:
             reasoning={
                 "context": "auto",
                 "effort": "none",
+                "experimental": {"persistent": {"deadline": "24h"}},
                 "generate_summary": "auto",
                 "mode": "standard",
                 "summary": "auto",
@@ -51,6 +52,7 @@ class TestInputTokens:
                     "strict": True,
                     "type": "function",
                     "allowed_callers": ["direct"],
+                    "async": True,
                     "defer_loading": True,
                     "description": "description",
                     "output_schema": {"foo": "bar"},
@@ -104,6 +106,7 @@ class TestAsyncInputTokens:
             reasoning={
                 "context": "auto",
                 "effort": "none",
+                "experimental": {"persistent": {"deadline": "24h"}},
                 "generate_summary": "auto",
                 "mode": "standard",
                 "summary": "auto",
@@ -120,6 +123,7 @@ class TestAsyncInputTokens:
                     "strict": True,
                     "type": "function",
                     "allowed_callers": ["direct"],
+                    "async": True,
                     "defer_loading": True,
                     "description": "description",
                     "output_schema": {"foo": "bar"},

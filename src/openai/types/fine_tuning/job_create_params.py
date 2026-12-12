@@ -15,31 +15,34 @@ __all__ = ["JobCreateParams", "Hyperparameters", "Integration", "IntegrationWand
 
 
 class JobCreateParams(TypedDict, total=False):
-    model: Required[Union[str, Literal["babbage-002", "davinci-002", "gpt-3.5-turbo", "gpt-4o-mini"]]]
+    model: Required[
+        Union[str, Literal["gpt-4.1-mini-2025-04-14", "babbage-002", "davinci-002", "gpt-3.5-turbo", "gpt-4o-mini"]]
+    ]
     """The name of the model to fine-tune.
 
     You can select one of the
-    [supported models](https://platform.openai.com/docs/guides/fine-tuning#which-models-can-be-fine-tuned).
+    [supported models](https://developers.openai.com/api/docs/guides/model-optimization#fine-tuning-methods).
     """
 
     training_file: Required[str]
     """The ID of an uploaded file that contains training data.
 
-    See [upload file](https://platform.openai.com/docs/api-reference/files/create)
+    See
+    [upload file](https://developers.openai.com/api/reference/resources/files/methods/create)
     for how to upload a file.
 
     Your dataset must be formatted as a JSONL file. Additionally, you must upload
     your file with the purpose `fine-tune`.
 
     The contents of the file should differ depending on if the model uses the
-    [chat](https://platform.openai.com/docs/api-reference/fine-tuning/chat-input),
-    [completions](https://platform.openai.com/docs/api-reference/fine-tuning/completions-input)
+    [chat](https://developers.openai.com/api/docs/guides/supervised-fine-tuning#formatting-your-data),
+    [completions](https://developers.openai.com/api/docs/guides/supervised-fine-tuning#formatting-your-data)
     format, or if the fine-tuning method uses the
-    [preference](https://platform.openai.com/docs/api-reference/fine-tuning/preference-input)
+    [preference](https://developers.openai.com/api/docs/guides/direct-preference-optimization)
     format.
 
     See the
-    [fine-tuning guide](https://platform.openai.com/docs/guides/model-optimization)
+    [fine-tuning guide](https://developers.openai.com/api/docs/guides/model-optimization)
     for more details.
     """
 
@@ -56,7 +59,7 @@ class JobCreateParams(TypedDict, total=False):
     """Set of 16 key-value pairs that can be attached to an object.
 
     This can be useful for storing additional information about the object in a
-    structured format, and querying for objects via API or the dashboard.
+    structured format.
 
     Keys are strings with a maximum length of 64 characters. Values are strings with
     a maximum length of 512 characters.
@@ -79,7 +82,7 @@ class JobCreateParams(TypedDict, total=False):
     name.
 
     For example, a `suffix` of "custom-model-name" would produce a model name like
-    `ft:gpt-4o-mini:openai:custom-model-name:7p4lURel`.
+    `ft:gpt-4.1-mini-2025-04-14:openai:custom-model-name:7p4lURel`.
     """
 
     validation_file: Optional[str]
@@ -94,7 +97,7 @@ class JobCreateParams(TypedDict, total=False):
     the purpose `fine-tune`.
 
     See the
-    [fine-tuning guide](https://platform.openai.com/docs/guides/model-optimization)
+    [fine-tuning guide](https://developers.openai.com/api/docs/guides/model-optimization)
     for more details.
     """
 

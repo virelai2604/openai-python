@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Optional
+
 import httpx2
 
 from ...... import _legacy_response
@@ -42,8 +44,10 @@ class APIKeys(SyncAPIResource):
         service_account_id: str,
         *,
         project_id: str,
+        expires_in_seconds: Optional[int] | Omit = omit,
         name: str | Omit = omit,
         scopes: SequenceNotStr[str] | Omit = omit,
+        spend_limit: Optional[api_key_create_params.SpendLimit] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -59,9 +63,13 @@ class APIKeys(SyncAPIResource):
 
           service_account_id: The ID of the service account.
 
+          expires_in_seconds: Number of seconds until the API key expires.
+
           name: API key name.
 
           scopes: API key scopes.
+
+          spend_limit: The monthly hard spend limit for the new API key.
 
           extra_headers: Send extra headers
 
@@ -83,8 +91,10 @@ class APIKeys(SyncAPIResource):
             ),
             body=maybe_transform(
                 {
+                    "expires_in_seconds": expires_in_seconds,
                     "name": name,
                     "scopes": scopes,
+                    "spend_limit": spend_limit,
                 },
                 api_key_create_params.APIKeyCreateParams,
             ),
@@ -124,8 +134,10 @@ class AsyncAPIKeys(AsyncAPIResource):
         service_account_id: str,
         *,
         project_id: str,
+        expires_in_seconds: Optional[int] | Omit = omit,
         name: str | Omit = omit,
         scopes: SequenceNotStr[str] | Omit = omit,
+        spend_limit: Optional[api_key_create_params.SpendLimit] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -141,9 +153,13 @@ class AsyncAPIKeys(AsyncAPIResource):
 
           service_account_id: The ID of the service account.
 
+          expires_in_seconds: Number of seconds until the API key expires.
+
           name: API key name.
 
           scopes: API key scopes.
+
+          spend_limit: The monthly hard spend limit for the new API key.
 
           extra_headers: Send extra headers
 
@@ -165,8 +181,10 @@ class AsyncAPIKeys(AsyncAPIResource):
             ),
             body=await async_maybe_transform(
                 {
+                    "expires_in_seconds": expires_in_seconds,
                     "name": name,
                     "scopes": scopes,
+                    "spend_limit": spend_limit,
                 },
                 api_key_create_params.APIKeyCreateParams,
             ),

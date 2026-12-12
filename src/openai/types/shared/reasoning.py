@@ -6,14 +6,37 @@ from typing_extensions import Literal
 from ..._models import BaseModel
 from .reasoning_effort import ReasoningEffort
 
-__all__ = ["Reasoning"]
+__all__ = ["Reasoning", "Experimental", "ExperimentalPersistent"]
+
+
+class ExperimentalPersistent(BaseModel):
+    """
+    To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock` tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn instructions keep the existing deadline. A new user turn after a final answer starts another 24 hours.
+    """
+
+    deadline: Literal["24h"]
+    """Allow up to 24 hours for the turn, including time spent waiting for tools.
+
+    The `reasoning_deadline` item records the exact UTC cutoff.
+    """
+
+
+class Experimental(BaseModel):
+    """Experimental reasoning capabilities."""
+
+    persistent: Optional[ExperimentalPersistent] = None
+    """
+    To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+    tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+    instructions keep the existing deadline. A new user turn after a final answer
+    starts another 24 hours.
+    """
 
 
 class Reasoning(BaseModel):
-    """**gpt-5 and o-series models only**
-
+    """
     Configuration options for
-    [reasoning models](https://platform.openai.com/docs/guides/reasoning).
+    [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).
     """
 
     context: Optional[Literal["auto", "current_turn", "all_turns"]] = None
@@ -33,9 +56,12 @@ class Reasoning(BaseModel):
     `xhigh`, and `max`. Reducing reasoning effort can result in faster responses and
     fewer tokens used on reasoning in a response. Not all reasoning models support
     every value. See the
-    [reasoning guide](https://platform.openai.com/docs/guides/reasoning) for
+    [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
     model-specific support.
     """
+
+    experimental: Optional[Experimental] = None
+    """Experimental reasoning capabilities."""
 
     generate_summary: Optional[Literal["auto", "concise", "detailed"]] = None
     """**Deprecated:** use `summary` instead.

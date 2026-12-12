@@ -3,18 +3,41 @@
 from __future__ import annotations
 
 from typing import Union, Optional
-from typing_extensions import Literal, TypedDict
+from typing_extensions import Literal, Required, TypedDict
 
 from ..shared.reasoning_effort import ReasoningEffort
 
-__all__ = ["Reasoning"]
+__all__ = ["Reasoning", "Experimental", "ExperimentalPersistent"]
+
+
+class ExperimentalPersistent(TypedDict, total=False):
+    """
+    To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock` tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn instructions keep the existing deadline. A new user turn after a final answer starts another 24 hours.
+    """
+
+    deadline: Required[Literal["24h"]]
+    """Allow up to 24 hours for the turn, including time spent waiting for tools.
+
+    The `reasoning_deadline` item records the exact UTC cutoff.
+    """
+
+
+class Experimental(TypedDict, total=False):
+    """Experimental reasoning capabilities."""
+
+    persistent: ExperimentalPersistent
+    """
+    To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+    tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+    instructions keep the existing deadline. A new user turn after a final answer
+    starts another 24 hours.
+    """
 
 
 class Reasoning(TypedDict, total=False):
-    """**gpt-5 and o-series models only**
-
+    """
     Configuration options for
-    [reasoning models](https://platform.openai.com/docs/guides/reasoning).
+    [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).
     """
 
     context: Optional[Literal["auto", "current_turn", "all_turns"]]
@@ -34,9 +57,12 @@ class Reasoning(TypedDict, total=False):
     `xhigh`, and `max`. Reducing reasoning effort can result in faster responses and
     fewer tokens used on reasoning in a response. Not all reasoning models support
     every value. See the
-    [reasoning guide](https://platform.openai.com/docs/guides/reasoning) for
+    [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
     model-specific support.
     """
+
+    experimental: Experimental
+    """Experimental reasoning capabilities."""
 
     generate_summary: Optional[Literal["auto", "concise", "detailed"]]
     """**Deprecated:** use `summary` instead.

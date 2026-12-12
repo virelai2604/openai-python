@@ -42,7 +42,7 @@ class IncompleteDetails(BaseModel):
 
 class Message(BaseModel):
     """
-    Represents a message within a [thread](https://platform.openai.com/docs/api-reference/threads).
+    Represents a message within a [thread](https://developers.openai.com/api/docs/assistants/migration).
     """
 
     id: str
@@ -51,7 +51,7 @@ class Message(BaseModel):
     assistant_id: Optional[str] = None
     """
     If applicable, the ID of the
-    [assistant](https://platform.openai.com/docs/api-reference/assistants) that
+    [assistant](https://developers.openai.com/api/docs/assistants/migration) that
     authored this message.
     """
 
@@ -77,7 +77,7 @@ class Message(BaseModel):
     """Set of 16 key-value pairs that can be attached to an object.
 
     This can be useful for storing additional information about the object in a
-    structured format, and querying for objects via API or the dashboard.
+    structured format.
 
     Keys are strings with a maximum length of 64 characters. Values are strings with
     a maximum length of 512 characters.
@@ -91,7 +91,7 @@ class Message(BaseModel):
 
     run_id: Optional[str] = None
     """
-    The ID of the [run](https://platform.openai.com/docs/api-reference/runs)
+    The ID of the [run](https://developers.openai.com/api/docs/assistants/migration)
     associated with the creation of this message. Value is `null` when messages are
     created manually using the create message or create thread endpoints.
     """
@@ -104,6 +104,6 @@ class Message(BaseModel):
 
     thread_id: str
     """
-    The [thread](https://platform.openai.com/docs/api-reference/threads) ID that
-    this message belongs to.
+    The [thread](https://developers.openai.com/api/docs/assistants/migration) ID
+    that this message belongs to.
     """

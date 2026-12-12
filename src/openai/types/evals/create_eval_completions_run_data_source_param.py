@@ -77,14 +77,14 @@ class SourceStoredCompletions(TypedDict, total=False):
     """Set of 16 key-value pairs that can be attached to an object.
 
     This can be useful for storing additional information about the object in a
-    structured format, and querying for objects via API or the dashboard.
+    structured format.
 
     Keys are strings with a maximum length of 64 characters. Values are strings with
     a maximum length of 512 characters.
     """
 
     model: Optional[str]
-    """An optional model to filter by (e.g., 'gpt-4o')."""
+    """An optional model to filter by (e.g., 'gpt-4.1-mini-2025-04-14')."""
 
 
 Source: TypeAlias = Union[SourceFileContent, SourceFileID, SourceStoredCompletions]
@@ -190,7 +190,7 @@ class SamplingParams(TypedDict, total=False):
     `xhigh`, and `max`. Reducing reasoning effort can result in faster responses and
     fewer tokens used on reasoning in a response. Not all reasoning models support
     every value. See the
-    [reasoning guide](https://platform.openai.com/docs/guides/reasoning) for
+    [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
     model-specific support.
     """
 
@@ -200,7 +200,7 @@ class SamplingParams(TypedDict, total=False):
     Setting to `{ "type": "json_schema", "json_schema": {...} }` enables Structured
     Outputs which ensures the model will match your supplied JSON schema. Learn more
     in the
-    [Structured Outputs guide](https://platform.openai.com/docs/guides/structured-outputs).
+    [Structured Outputs guide](https://developers.openai.com/api/docs/guides/structured-outputs).
 
     Setting to `{ "type": "json_object" }` enables the older JSON mode, which
     ensures the message the model generates is valid JSON. Using `json_schema` is
@@ -243,6 +243,6 @@ class CreateEvalCompletionsRunDataSourceParam(TypedDict, total=False):
     """
 
     model: str
-    """The name of the model to use for generating completions (e.g. "o3-mini")."""
+    """The model to use to sample outputs with the Chat Completions API."""
 
     sampling_params: SamplingParams

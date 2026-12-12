@@ -76,6 +76,14 @@ from .groups.groups import (
     GroupsWithStreamingResponse,
     AsyncGroupsWithStreamingResponse,
 )
+from .health.health import (
+    Health,
+    AsyncHealth,
+    HealthWithRawResponse,
+    AsyncHealthWithRawResponse,
+    HealthWithStreamingResponse,
+    AsyncHealthWithStreamingResponse,
+)
 from .....pagination import SyncConversationCursorPage, AsyncConversationCursorPage
 from .data_retention import (
     DataRetention,
@@ -94,6 +102,22 @@ from .model_permissions import (
     ModelPermissionsWithStreamingResponse,
     AsyncModelPermissionsWithStreamingResponse,
 )
+from .text_watermarking import (
+    TextWatermarking,
+    AsyncTextWatermarking,
+    TextWatermarkingWithRawResponse,
+    AsyncTextWatermarkingWithRawResponse,
+    TextWatermarkingWithStreamingResponse,
+    AsyncTextWatermarkingWithStreamingResponse,
+)
+from .service_tier_settings import (
+    ServiceTierSettings,
+    AsyncServiceTierSettings,
+    ServiceTierSettingsWithRawResponse,
+    AsyncServiceTierSettingsWithRawResponse,
+    ServiceTierSettingsWithStreamingResponse,
+    AsyncServiceTierSettingsWithStreamingResponse,
+)
 from .hosted_tool_permissions import (
     HostedToolPermissions,
     AsyncHostedToolPermissions,
@@ -102,7 +126,12 @@ from .hosted_tool_permissions import (
     HostedToolPermissionsWithStreamingResponse,
     AsyncHostedToolPermissionsWithStreamingResponse,
 )
-from .....types.admin.organization import project_list_params, project_create_params, project_update_params
+from .....types.admin.organization import (
+    ProjectResidency,
+    project_list_params,
+    project_create_params,
+    project_update_params,
+)
 from .service_accounts.service_accounts import (
     ServiceAccounts,
     AsyncServiceAccounts,
@@ -112,6 +141,7 @@ from .service_accounts.service_accounts import (
     AsyncServiceAccountsWithStreamingResponse,
 )
 from .....types.admin.organization.project import Project
+from .....types.admin.organization.project_residency import ProjectResidency
 
 __all__ = ["Projects", "AsyncProjects"]
 
@@ -136,6 +166,10 @@ class Projects(SyncAPIResource):
     @cached_property
     def model_permissions(self) -> ModelPermissions:
         return ModelPermissions(self._client)
+
+    @cached_property
+    def service_tier_settings(self) -> ServiceTierSettings:
+        return ServiceTierSettings(self._client)
 
     @cached_property
     def hosted_tool_permissions(self) -> HostedToolPermissions:
@@ -166,6 +200,14 @@ class Projects(SyncAPIResource):
         return Certificates(self._client)
 
     @cached_property
+    def health(self) -> Health:
+        return Health(self._client)
+
+    @cached_property
+    def text_watermarking(self) -> TextWatermarking:
+        return TextWatermarking(self._client)
+
+    @cached_property
     def with_raw_response(self) -> ProjectsWithRawResponse:
         """
         This property can be used as a prefix for any HTTP method call to return
@@ -190,6 +232,7 @@ class Projects(SyncAPIResource):
         name: str,
         external_key_id: Optional[str] | Omit = omit,
         geography: Optional[str] | Omit = omit,
+        residency: Optional[ProjectResidency] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -209,7 +252,14 @@ class Projects(SyncAPIResource):
 
           geography: Create the project with the specified data residency region. Your organization
               must have access to Data residency functionality in order to use. See
-              [data residency controls](https://platform.openai.com/docs/guides/your-data#data-residency-controls)
+              [data residency controls](https://developers.openai.com/api/docs/guides/your-data#data-residency-controls)
+              to review the functionality and limitations of setting this field. Deprecated:
+              use `residency` instead. Do not provide both `geography` and `residency`.
+
+          residency: Create the project with the specified residency configuration. Your organization
+              must have access to the requested residency configuration in order to use it.
+              See
+              [data residency controls](https://developers.openai.com/api/docs/guides/your-data#data-residency-controls)
               to review the functionality and limitations of setting this field.
 
           extra_headers: Send extra headers
@@ -227,6 +277,7 @@ class Projects(SyncAPIResource):
                     "name": name,
                     "external_key_id": external_key_id,
                     "geography": geography,
+                    "residency": residency,
                 },
                 project_create_params.ProjectCreateParams,
             ),
@@ -297,7 +348,8 @@ class Projects(SyncAPIResource):
         Args:
           external_key_id: External key ID to associate with the project.
 
-          geography: Geography for the project.
+          geography: Geography for the project. Deprecated: use `residency` when creating a project
+              to configure data residency. This field is retained for backward compatibility.
 
           name: The updated name of the project, this name appears in reports.
 
@@ -451,6 +503,10 @@ class AsyncProjects(AsyncAPIResource):
         return AsyncModelPermissions(self._client)
 
     @cached_property
+    def service_tier_settings(self) -> AsyncServiceTierSettings:
+        return AsyncServiceTierSettings(self._client)
+
+    @cached_property
     def hosted_tool_permissions(self) -> AsyncHostedToolPermissions:
         return AsyncHostedToolPermissions(self._client)
 
@@ -479,6 +535,14 @@ class AsyncProjects(AsyncAPIResource):
         return AsyncCertificates(self._client)
 
     @cached_property
+    def health(self) -> AsyncHealth:
+        return AsyncHealth(self._client)
+
+    @cached_property
+    def text_watermarking(self) -> AsyncTextWatermarking:
+        return AsyncTextWatermarking(self._client)
+
+    @cached_property
     def with_raw_response(self) -> AsyncProjectsWithRawResponse:
         """
         This property can be used as a prefix for any HTTP method call to return
@@ -503,6 +567,7 @@ class AsyncProjects(AsyncAPIResource):
         name: str,
         external_key_id: Optional[str] | Omit = omit,
         geography: Optional[str] | Omit = omit,
+        residency: Optional[ProjectResidency] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -522,7 +587,14 @@ class AsyncProjects(AsyncAPIResource):
 
           geography: Create the project with the specified data residency region. Your organization
               must have access to Data residency functionality in order to use. See
-              [data residency controls](https://platform.openai.com/docs/guides/your-data#data-residency-controls)
+              [data residency controls](https://developers.openai.com/api/docs/guides/your-data#data-residency-controls)
+              to review the functionality and limitations of setting this field. Deprecated:
+              use `residency` instead. Do not provide both `geography` and `residency`.
+
+          residency: Create the project with the specified residency configuration. Your organization
+              must have access to the requested residency configuration in order to use it.
+              See
+              [data residency controls](https://developers.openai.com/api/docs/guides/your-data#data-residency-controls)
               to review the functionality and limitations of setting this field.
 
           extra_headers: Send extra headers
@@ -540,6 +612,7 @@ class AsyncProjects(AsyncAPIResource):
                     "name": name,
                     "external_key_id": external_key_id,
                     "geography": geography,
+                    "residency": residency,
                 },
                 project_create_params.ProjectCreateParams,
             ),
@@ -610,7 +683,8 @@ class AsyncProjects(AsyncAPIResource):
         Args:
           external_key_id: External key ID to associate with the project.
 
-          geography: Geography for the project.
+          geography: Geography for the project. Deprecated: use `residency` when creating a project
+              to configure data residency. This field is retained for backward compatibility.
 
           name: The updated name of the project, this name appears in reports.
 
@@ -783,6 +857,10 @@ class ProjectsWithRawResponse:
         return ModelPermissionsWithRawResponse(self._projects.model_permissions)
 
     @cached_property
+    def service_tier_settings(self) -> ServiceTierSettingsWithRawResponse:
+        return ServiceTierSettingsWithRawResponse(self._projects.service_tier_settings)
+
+    @cached_property
     def hosted_tool_permissions(self) -> HostedToolPermissionsWithRawResponse:
         return HostedToolPermissionsWithRawResponse(self._projects.hosted_tool_permissions)
 
@@ -809,6 +887,14 @@ class ProjectsWithRawResponse:
     @cached_property
     def certificates(self) -> CertificatesWithRawResponse:
         return CertificatesWithRawResponse(self._projects.certificates)
+
+    @cached_property
+    def health(self) -> HealthWithRawResponse:
+        return HealthWithRawResponse(self._projects.health)
+
+    @cached_property
+    def text_watermarking(self) -> TextWatermarkingWithRawResponse:
+        return TextWatermarkingWithRawResponse(self._projects.text_watermarking)
 
 
 class AsyncProjectsWithRawResponse:
@@ -852,6 +938,10 @@ class AsyncProjectsWithRawResponse:
         return AsyncModelPermissionsWithRawResponse(self._projects.model_permissions)
 
     @cached_property
+    def service_tier_settings(self) -> AsyncServiceTierSettingsWithRawResponse:
+        return AsyncServiceTierSettingsWithRawResponse(self._projects.service_tier_settings)
+
+    @cached_property
     def hosted_tool_permissions(self) -> AsyncHostedToolPermissionsWithRawResponse:
         return AsyncHostedToolPermissionsWithRawResponse(self._projects.hosted_tool_permissions)
 
@@ -878,6 +968,14 @@ class AsyncProjectsWithRawResponse:
     @cached_property
     def certificates(self) -> AsyncCertificatesWithRawResponse:
         return AsyncCertificatesWithRawResponse(self._projects.certificates)
+
+    @cached_property
+    def health(self) -> AsyncHealthWithRawResponse:
+        return AsyncHealthWithRawResponse(self._projects.health)
+
+    @cached_property
+    def text_watermarking(self) -> AsyncTextWatermarkingWithRawResponse:
+        return AsyncTextWatermarkingWithRawResponse(self._projects.text_watermarking)
 
 
 class ProjectsWithStreamingResponse:
@@ -921,6 +1019,10 @@ class ProjectsWithStreamingResponse:
         return ModelPermissionsWithStreamingResponse(self._projects.model_permissions)
 
     @cached_property
+    def service_tier_settings(self) -> ServiceTierSettingsWithStreamingResponse:
+        return ServiceTierSettingsWithStreamingResponse(self._projects.service_tier_settings)
+
+    @cached_property
     def hosted_tool_permissions(self) -> HostedToolPermissionsWithStreamingResponse:
         return HostedToolPermissionsWithStreamingResponse(self._projects.hosted_tool_permissions)
 
@@ -947,6 +1049,14 @@ class ProjectsWithStreamingResponse:
     @cached_property
     def certificates(self) -> CertificatesWithStreamingResponse:
         return CertificatesWithStreamingResponse(self._projects.certificates)
+
+    @cached_property
+    def health(self) -> HealthWithStreamingResponse:
+        return HealthWithStreamingResponse(self._projects.health)
+
+    @cached_property
+    def text_watermarking(self) -> TextWatermarkingWithStreamingResponse:
+        return TextWatermarkingWithStreamingResponse(self._projects.text_watermarking)
 
 
 class AsyncProjectsWithStreamingResponse:
@@ -990,6 +1100,10 @@ class AsyncProjectsWithStreamingResponse:
         return AsyncModelPermissionsWithStreamingResponse(self._projects.model_permissions)
 
     @cached_property
+    def service_tier_settings(self) -> AsyncServiceTierSettingsWithStreamingResponse:
+        return AsyncServiceTierSettingsWithStreamingResponse(self._projects.service_tier_settings)
+
+    @cached_property
     def hosted_tool_permissions(self) -> AsyncHostedToolPermissionsWithStreamingResponse:
         return AsyncHostedToolPermissionsWithStreamingResponse(self._projects.hosted_tool_permissions)
 
@@ -1016,3 +1130,11 @@ class AsyncProjectsWithStreamingResponse:
     @cached_property
     def certificates(self) -> AsyncCertificatesWithStreamingResponse:
         return AsyncCertificatesWithStreamingResponse(self._projects.certificates)
+
+    @cached_property
+    def health(self) -> AsyncHealthWithStreamingResponse:
+        return AsyncHealthWithStreamingResponse(self._projects.health)
+
+    @cached_property
+    def text_watermarking(self) -> AsyncTextWatermarkingWithStreamingResponse:
+        return AsyncTextWatermarkingWithStreamingResponse(self._projects.text_watermarking)

@@ -55,7 +55,7 @@ class RunStep(BaseModel):
     assistant_id: str
     """
     The ID of the
-    [assistant](https://platform.openai.com/docs/api-reference/assistants)
+    [assistant](https://developers.openai.com/api/docs/assistants/migration)
     associated with the run step.
     """
 
@@ -87,7 +87,7 @@ class RunStep(BaseModel):
     """Set of 16 key-value pairs that can be attached to an object.
 
     This can be useful for storing additional information about the object in a
-    structured format, and querying for objects via API or the dashboard.
+    structured format.
 
     Keys are strings with a maximum length of 64 characters. Values are strings with
     a maximum length of 512 characters.
@@ -98,8 +98,8 @@ class RunStep(BaseModel):
 
     run_id: str
     """
-    The ID of the [run](https://platform.openai.com/docs/api-reference/runs) that
-    this run step is a part of.
+    The ID of the [run](https://developers.openai.com/api/docs/assistants/migration)
+    that this run step is a part of.
     """
 
     status: Literal["in_progress", "cancelled", "failed", "completed", "expired"]
@@ -113,8 +113,9 @@ class RunStep(BaseModel):
 
     thread_id: str
     """
-    The ID of the [thread](https://platform.openai.com/docs/api-reference/threads)
-    that was run.
+    The ID of the
+    [thread](https://developers.openai.com/api/docs/assistants/migration) that was
+    run.
     """
 
     type: Literal["message_creation", "tool_calls"]

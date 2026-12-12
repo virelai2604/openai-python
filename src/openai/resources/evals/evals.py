@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import typing_extensions
 from typing import Iterable, Optional
 from typing_extensions import Literal
 
@@ -61,6 +62,9 @@ class Evals(SyncAPIResource):
         """
         return EvalsWithStreamingResponse(self)
 
+    @typing_extensions.deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     def create(
         self,
         *,
@@ -81,7 +85,11 @@ class Evals(SyncAPIResource):
         data source, which dictates the schema of the data used in the evaluation. After
         creating an evaluation, you can run it on different models and model parameters.
         We support several types of graders and datasources. For more information, see
-        the [Evals guide](https://platform.openai.com/docs/guides/evals).
+        the [Evals guide](https://developers.openai.com/api/docs/guides/evals).
+
+        Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
+        2026.
+        [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
 
         Args:
           data_source_config: The configuration for the data source used for the evaluation runs. Dictates the
@@ -93,8 +101,7 @@ class Evals(SyncAPIResource):
               namespace (ie, `{{sample.output_text}}`).
 
           metadata: Set of 16 key-value pairs that can be attached to an object. This can be useful
-              for storing additional information about the object in a structured format, and
-              querying for objects via API or the dashboard.
+              for storing additional information about the object in a structured format.
 
               Keys are strings with a maximum length of 64 characters. Values are strings with
               a maximum length of 512 characters.
@@ -130,6 +137,9 @@ class Evals(SyncAPIResource):
             cast_to=EvalCreateResponse,
         )
 
+    @typing_extensions.deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     def retrieve(
         self,
         eval_id: str,
@@ -143,6 +153,10 @@ class Evals(SyncAPIResource):
     ) -> EvalRetrieveResponse:
         """
         Get an evaluation by ID.
+
+        Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
+        2026.
+        [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
 
         Args:
           extra_headers: Send extra headers
@@ -167,6 +181,9 @@ class Evals(SyncAPIResource):
             cast_to=EvalRetrieveResponse,
         )
 
+    @typing_extensions.deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     def update(
         self,
         eval_id: str,
@@ -183,10 +200,13 @@ class Evals(SyncAPIResource):
         """
         Update certain properties of an evaluation.
 
+        Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
+        2026.
+        [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+
         Args:
           metadata: Set of 16 key-value pairs that can be attached to an object. This can be useful
-              for storing additional information about the object in a structured format, and
-              querying for objects via API or the dashboard.
+              for storing additional information about the object in a structured format.
 
               Keys are strings with a maximum length of 64 characters. Values are strings with
               a maximum length of 512 characters.
@@ -222,6 +242,9 @@ class Evals(SyncAPIResource):
             cast_to=EvalUpdateResponse,
         )
 
+    @typing_extensions.deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     def list(
         self,
         *,
@@ -236,8 +259,13 @@ class Evals(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx2.Timeout | None | NotGiven = not_given,
     ) -> SyncCursorPage[EvalListResponse]:
-        """
-        List evaluations for a project.
+        """List evaluations for a project.
+
+        Deprecated.
+
+        OpenAI scheduled the shutdown of the Evals API for November 30,
+        2026.
+        [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
 
         Args:
           after: Identifier for the last eval from the previous pagination request.
@@ -280,6 +308,9 @@ class Evals(SyncAPIResource):
             model=EvalListResponse,
         )
 
+    @typing_extensions.deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     def delete(
         self,
         eval_id: str,
@@ -293,6 +324,10 @@ class Evals(SyncAPIResource):
     ) -> EvalDeleteResponse:
         """
         Delete an evaluation.
+
+        Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
+        2026.
+        [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
 
         Args:
           extra_headers: Send extra headers
@@ -345,6 +380,9 @@ class AsyncEvals(AsyncAPIResource):
         """
         return AsyncEvalsWithStreamingResponse(self)
 
+    @typing_extensions.deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     async def create(
         self,
         *,
@@ -365,7 +403,11 @@ class AsyncEvals(AsyncAPIResource):
         data source, which dictates the schema of the data used in the evaluation. After
         creating an evaluation, you can run it on different models and model parameters.
         We support several types of graders and datasources. For more information, see
-        the [Evals guide](https://platform.openai.com/docs/guides/evals).
+        the [Evals guide](https://developers.openai.com/api/docs/guides/evals).
+
+        Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
+        2026.
+        [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
 
         Args:
           data_source_config: The configuration for the data source used for the evaluation runs. Dictates the
@@ -377,8 +419,7 @@ class AsyncEvals(AsyncAPIResource):
               namespace (ie, `{{sample.output_text}}`).
 
           metadata: Set of 16 key-value pairs that can be attached to an object. This can be useful
-              for storing additional information about the object in a structured format, and
-              querying for objects via API or the dashboard.
+              for storing additional information about the object in a structured format.
 
               Keys are strings with a maximum length of 64 characters. Values are strings with
               a maximum length of 512 characters.
@@ -414,6 +455,9 @@ class AsyncEvals(AsyncAPIResource):
             cast_to=EvalCreateResponse,
         )
 
+    @typing_extensions.deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     async def retrieve(
         self,
         eval_id: str,
@@ -427,6 +471,10 @@ class AsyncEvals(AsyncAPIResource):
     ) -> EvalRetrieveResponse:
         """
         Get an evaluation by ID.
+
+        Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
+        2026.
+        [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
 
         Args:
           extra_headers: Send extra headers
@@ -451,6 +499,9 @@ class AsyncEvals(AsyncAPIResource):
             cast_to=EvalRetrieveResponse,
         )
 
+    @typing_extensions.deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     async def update(
         self,
         eval_id: str,
@@ -467,10 +518,13 @@ class AsyncEvals(AsyncAPIResource):
         """
         Update certain properties of an evaluation.
 
+        Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
+        2026.
+        [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+
         Args:
           metadata: Set of 16 key-value pairs that can be attached to an object. This can be useful
-              for storing additional information about the object in a structured format, and
-              querying for objects via API or the dashboard.
+              for storing additional information about the object in a structured format.
 
               Keys are strings with a maximum length of 64 characters. Values are strings with
               a maximum length of 512 characters.
@@ -506,6 +560,9 @@ class AsyncEvals(AsyncAPIResource):
             cast_to=EvalUpdateResponse,
         )
 
+    @typing_extensions.deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     def list(
         self,
         *,
@@ -520,8 +577,13 @@ class AsyncEvals(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx2.Timeout | None | NotGiven = not_given,
     ) -> AsyncPaginator[EvalListResponse, AsyncCursorPage[EvalListResponse]]:
-        """
-        List evaluations for a project.
+        """List evaluations for a project.
+
+        Deprecated.
+
+        OpenAI scheduled the shutdown of the Evals API for November 30,
+        2026.
+        [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
 
         Args:
           after: Identifier for the last eval from the previous pagination request.
@@ -564,6 +626,9 @@ class AsyncEvals(AsyncAPIResource):
             model=EvalListResponse,
         )
 
+    @typing_extensions.deprecated(
+        "The Evals API is deprecated. OpenAI scheduled its shutdown for November 30, 2026. Use Promptfoo instead."
+    )
     async def delete(
         self,
         eval_id: str,
@@ -577,6 +642,10 @@ class AsyncEvals(AsyncAPIResource):
     ) -> EvalDeleteResponse:
         """
         Delete an evaluation.
+
+        Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30,
+        2026.
+        [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
 
         Args:
           extra_headers: Send extra headers

@@ -68,6 +68,14 @@ from .spend_alerts import (
     SpendAlertsWithStreamingResponse,
     AsyncSpendAlertsWithStreamingResponse,
 )
+from .external_keys import (
+    ExternalKeys,
+    AsyncExternalKeys,
+    ExternalKeysWithRawResponse,
+    AsyncExternalKeysWithRawResponse,
+    ExternalKeysWithStreamingResponse,
+    AsyncExternalKeysWithStreamingResponse,
+)
 from .groups.groups import (
     Groups,
     AsyncGroups,
@@ -75,6 +83,14 @@ from .groups.groups import (
     AsyncGroupsWithRawResponse,
     GroupsWithStreamingResponse,
     AsyncGroupsWithStreamingResponse,
+)
+from .health.health import (
+    Health,
+    AsyncHealth,
+    HealthWithRawResponse,
+    AsyncHealthWithRawResponse,
+    HealthWithStreamingResponse,
+    AsyncHealthWithStreamingResponse,
 )
 from .admin_api_keys import (
     AdminAPIKeys,
@@ -92,6 +108,14 @@ from .data_retention import (
     DataRetentionWithStreamingResponse,
     AsyncDataRetentionWithStreamingResponse,
 )
+from .external_storage import (
+    ExternalStorage,
+    AsyncExternalStorage,
+    ExternalStorageWithRawResponse,
+    AsyncExternalStorageWithRawResponse,
+    ExternalStorageWithStreamingResponse,
+    AsyncExternalStorageWithStreamingResponse,
+)
 from .projects.projects import (
     Projects,
     AsyncProjects,
@@ -99,6 +123,22 @@ from .projects.projects import (
     AsyncProjectsWithRawResponse,
     ProjectsWithStreamingResponse,
     AsyncProjectsWithStreamingResponse,
+)
+from .text_watermarking import (
+    TextWatermarking,
+    AsyncTextWatermarking,
+    TextWatermarkingWithRawResponse,
+    AsyncTextWatermarkingWithRawResponse,
+    TextWatermarkingWithStreamingResponse,
+    AsyncTextWatermarkingWithStreamingResponse,
+)
+from .workload_identity_providers.workload_identity_providers import (
+    WorkloadIdentityProviders,
+    AsyncWorkloadIdentityProviders,
+    WorkloadIdentityProvidersWithRawResponse,
+    AsyncWorkloadIdentityProvidersWithRawResponse,
+    WorkloadIdentityProvidersWithStreamingResponse,
+    AsyncWorkloadIdentityProvidersWithStreamingResponse,
 )
 
 __all__ = ["Organization", "AsyncOrganization"]
@@ -139,6 +179,18 @@ class Organization(SyncAPIResource):
         return DataRetention(self._client)
 
     @cached_property
+    def external_keys(self) -> ExternalKeys:
+        return ExternalKeys(self._client)
+
+    @cached_property
+    def workload_identity_providers(self) -> WorkloadIdentityProviders:
+        return WorkloadIdentityProviders(self._client)
+
+    @cached_property
+    def external_storage(self) -> ExternalStorage:
+        return ExternalStorage(self._client)
+
+    @cached_property
     def spend_limit(self) -> SpendLimit:
         return SpendLimit(self._client)
 
@@ -153,6 +205,14 @@ class Organization(SyncAPIResource):
     @cached_property
     def projects(self) -> Projects:
         return Projects(self._client)
+
+    @cached_property
+    def health(self) -> Health:
+        return Health(self._client)
+
+    @cached_property
+    def text_watermarking(self) -> TextWatermarking:
+        return TextWatermarking(self._client)
 
     @cached_property
     def with_raw_response(self) -> OrganizationWithRawResponse:
@@ -209,6 +269,18 @@ class AsyncOrganization(AsyncAPIResource):
         return AsyncDataRetention(self._client)
 
     @cached_property
+    def external_keys(self) -> AsyncExternalKeys:
+        return AsyncExternalKeys(self._client)
+
+    @cached_property
+    def workload_identity_providers(self) -> AsyncWorkloadIdentityProviders:
+        return AsyncWorkloadIdentityProviders(self._client)
+
+    @cached_property
+    def external_storage(self) -> AsyncExternalStorage:
+        return AsyncExternalStorage(self._client)
+
+    @cached_property
     def spend_limit(self) -> AsyncSpendLimit:
         return AsyncSpendLimit(self._client)
 
@@ -223,6 +295,14 @@ class AsyncOrganization(AsyncAPIResource):
     @cached_property
     def projects(self) -> AsyncProjects:
         return AsyncProjects(self._client)
+
+    @cached_property
+    def health(self) -> AsyncHealth:
+        return AsyncHealth(self._client)
+
+    @cached_property
+    def text_watermarking(self) -> AsyncTextWatermarking:
+        return AsyncTextWatermarking(self._client)
 
     @cached_property
     def with_raw_response(self) -> AsyncOrganizationWithRawResponse:
@@ -282,6 +362,18 @@ class OrganizationWithRawResponse:
         return DataRetentionWithRawResponse(self._organization.data_retention)
 
     @cached_property
+    def external_keys(self) -> ExternalKeysWithRawResponse:
+        return ExternalKeysWithRawResponse(self._organization.external_keys)
+
+    @cached_property
+    def workload_identity_providers(self) -> WorkloadIdentityProvidersWithRawResponse:
+        return WorkloadIdentityProvidersWithRawResponse(self._organization.workload_identity_providers)
+
+    @cached_property
+    def external_storage(self) -> ExternalStorageWithRawResponse:
+        return ExternalStorageWithRawResponse(self._organization.external_storage)
+
+    @cached_property
     def spend_limit(self) -> SpendLimitWithRawResponse:
         return SpendLimitWithRawResponse(self._organization.spend_limit)
 
@@ -296,6 +388,14 @@ class OrganizationWithRawResponse:
     @cached_property
     def projects(self) -> ProjectsWithRawResponse:
         return ProjectsWithRawResponse(self._organization.projects)
+
+    @cached_property
+    def health(self) -> HealthWithRawResponse:
+        return HealthWithRawResponse(self._organization.health)
+
+    @cached_property
+    def text_watermarking(self) -> TextWatermarkingWithRawResponse:
+        return TextWatermarkingWithRawResponse(self._organization.text_watermarking)
 
 
 class AsyncOrganizationWithRawResponse:
@@ -336,6 +436,18 @@ class AsyncOrganizationWithRawResponse:
         return AsyncDataRetentionWithRawResponse(self._organization.data_retention)
 
     @cached_property
+    def external_keys(self) -> AsyncExternalKeysWithRawResponse:
+        return AsyncExternalKeysWithRawResponse(self._organization.external_keys)
+
+    @cached_property
+    def workload_identity_providers(self) -> AsyncWorkloadIdentityProvidersWithRawResponse:
+        return AsyncWorkloadIdentityProvidersWithRawResponse(self._organization.workload_identity_providers)
+
+    @cached_property
+    def external_storage(self) -> AsyncExternalStorageWithRawResponse:
+        return AsyncExternalStorageWithRawResponse(self._organization.external_storage)
+
+    @cached_property
     def spend_limit(self) -> AsyncSpendLimitWithRawResponse:
         return AsyncSpendLimitWithRawResponse(self._organization.spend_limit)
 
@@ -350,6 +462,14 @@ class AsyncOrganizationWithRawResponse:
     @cached_property
     def projects(self) -> AsyncProjectsWithRawResponse:
         return AsyncProjectsWithRawResponse(self._organization.projects)
+
+    @cached_property
+    def health(self) -> AsyncHealthWithRawResponse:
+        return AsyncHealthWithRawResponse(self._organization.health)
+
+    @cached_property
+    def text_watermarking(self) -> AsyncTextWatermarkingWithRawResponse:
+        return AsyncTextWatermarkingWithRawResponse(self._organization.text_watermarking)
 
 
 class OrganizationWithStreamingResponse:
@@ -390,6 +510,18 @@ class OrganizationWithStreamingResponse:
         return DataRetentionWithStreamingResponse(self._organization.data_retention)
 
     @cached_property
+    def external_keys(self) -> ExternalKeysWithStreamingResponse:
+        return ExternalKeysWithStreamingResponse(self._organization.external_keys)
+
+    @cached_property
+    def workload_identity_providers(self) -> WorkloadIdentityProvidersWithStreamingResponse:
+        return WorkloadIdentityProvidersWithStreamingResponse(self._organization.workload_identity_providers)
+
+    @cached_property
+    def external_storage(self) -> ExternalStorageWithStreamingResponse:
+        return ExternalStorageWithStreamingResponse(self._organization.external_storage)
+
+    @cached_property
     def spend_limit(self) -> SpendLimitWithStreamingResponse:
         return SpendLimitWithStreamingResponse(self._organization.spend_limit)
 
@@ -404,6 +536,14 @@ class OrganizationWithStreamingResponse:
     @cached_property
     def projects(self) -> ProjectsWithStreamingResponse:
         return ProjectsWithStreamingResponse(self._organization.projects)
+
+    @cached_property
+    def health(self) -> HealthWithStreamingResponse:
+        return HealthWithStreamingResponse(self._organization.health)
+
+    @cached_property
+    def text_watermarking(self) -> TextWatermarkingWithStreamingResponse:
+        return TextWatermarkingWithStreamingResponse(self._organization.text_watermarking)
 
 
 class AsyncOrganizationWithStreamingResponse:
@@ -444,6 +584,18 @@ class AsyncOrganizationWithStreamingResponse:
         return AsyncDataRetentionWithStreamingResponse(self._organization.data_retention)
 
     @cached_property
+    def external_keys(self) -> AsyncExternalKeysWithStreamingResponse:
+        return AsyncExternalKeysWithStreamingResponse(self._organization.external_keys)
+
+    @cached_property
+    def workload_identity_providers(self) -> AsyncWorkloadIdentityProvidersWithStreamingResponse:
+        return AsyncWorkloadIdentityProvidersWithStreamingResponse(self._organization.workload_identity_providers)
+
+    @cached_property
+    def external_storage(self) -> AsyncExternalStorageWithStreamingResponse:
+        return AsyncExternalStorageWithStreamingResponse(self._organization.external_storage)
+
+    @cached_property
     def spend_limit(self) -> AsyncSpendLimitWithStreamingResponse:
         return AsyncSpendLimitWithStreamingResponse(self._organization.spend_limit)
 
@@ -458,3 +610,11 @@ class AsyncOrganizationWithStreamingResponse:
     @cached_property
     def projects(self) -> AsyncProjectsWithStreamingResponse:
         return AsyncProjectsWithStreamingResponse(self._organization.projects)
+
+    @cached_property
+    def health(self) -> AsyncHealthWithStreamingResponse:
+        return AsyncHealthWithStreamingResponse(self._organization.health)
+
+    @cached_property
+    def text_watermarking(self) -> AsyncTextWatermarkingWithStreamingResponse:
+        return AsyncTextWatermarkingWithStreamingResponse(self._organization.text_watermarking)

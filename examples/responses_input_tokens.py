@@ -1,13 +1,13 @@
 from typing import List
 
 from openai import OpenAI
-from openai.types.responses.tool_param import ToolParam
-from openai.types.responses.response_input_item_param import ResponseInputItemParam
+from openai.types.responses.response_context_tool_param import ResponseContextToolParam
+from openai.types.responses.response_context_input_item_param import ResponseContextInputItemParam
 
 
 def main() -> None:
     client = OpenAI()
-    tools: List[ToolParam] = [
+    tools: List[ResponseContextToolParam] = [
         {
             "type": "function",
             "name": "get_current_weather",
@@ -32,7 +32,7 @@ def main() -> None:
         }
     ]
 
-    input_items: List[ResponseInputItemParam] = [
+    input_items: List[ResponseContextInputItemParam] = [
         {
             "type": "message",
             "role": "user",
@@ -41,7 +41,7 @@ def main() -> None:
     ]
 
     response = client.responses.input_tokens.count(
-        model="gpt-5",
+        model="gpt-6.2-sol",
         instructions="You are a concise assistant.",
         input=input_items,
         tools=tools,

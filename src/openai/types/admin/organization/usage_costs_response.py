@@ -5,6 +5,7 @@ from typing_extensions import Literal, Annotated, TypeAlias
 
 from ...._utils import PropertyInfo
 from ...._models import BaseModel
+from .cost_quantity_unit import CostQuantityUnit
 
 __all__ = [
     "UsageCostsResponse",
@@ -53,17 +54,42 @@ class DataResultOrganizationUsageCompletionsResult(BaseModel):
     usage result.
     """
 
+    api_source: Optional[Literal["agents_api", "unlabeled"]] = None
+    """
+    When grouped by `api_source`, `agents_api` identifies attributed Agents API
+    activity and `unlabeled` includes all records without published source
+    attribution, including historical and unknown origins. Unlabeled does not imply
+    direct API usage. Without source grouping, this field is null.
+    """
+
     batch: Optional[bool] = None
     """
     When `group_by=batch`, this field tells whether the grouped usage result is
     batch or not.
     """
 
+    completion_window: Optional[Literal["2h", "8h", "unlabeled"]] = None
+
     input_audio_tokens: Optional[int] = None
     """The aggregated number of uncached audio input tokens used."""
 
+    input_cache_write_12h_tokens: Optional[int] = None
+    """
+    The aggregated number of input tokens written to the cache with a 12-hour
+    retention period.
+    """
+
+    input_cache_write_30m_tokens: Optional[int] = None
+    """
+    The aggregated number of input tokens written to the cache with a 30-minute
+    retention period. May be absent or null for older responses.
+    """
+
     input_cache_write_tokens: Optional[int] = None
-    """The aggregated number of input tokens written to the cache."""
+    """
+    The aggregated number of input tokens written to the cache across 30-minute and
+    12-hour retention periods.
+    """
 
     input_cached_audio_tokens: Optional[int] = None
     """The aggregated number of cached audio input tokens used."""
@@ -403,6 +429,14 @@ class DataResultOrganizationUsageWebSearchesResult(BaseModel):
     usage result.
     """
 
+    api_source: Optional[Literal["agents_api", "unlabeled"]] = None
+    """
+    When grouped by `api_source`, `agents_api` identifies attributed Agents API
+    activity and `unlabeled` includes all records without published source
+    attribution, including historical and unknown origins. Unlabeled does not imply
+    direct API usage. Without source grouping, this field is null.
+    """
+
     context_level: Optional[str] = None
     """
     When `group_by=context_level`, this field provides the search context size of
@@ -452,10 +486,33 @@ class DataResultOrganizationCostsResult(BaseModel):
     costs result.
     """
 
+    api_source: Optional[Literal["agents_api", "unlabeled"]] = None
+    """
+    When grouped by `api_source`, `agents_api` identifies attributed Agents API
+    activity and `unlabeled` includes all records without published source
+    attribution, including historical and unknown origins. Unlabeled does not imply
+    direct API usage. Without source grouping, this field is null.
+    """
+
+    completion_window: Optional[Literal["2h", "8h", "unlabeled"]] = None
+    """The background completion window for this result.
+
+    When group_by includes completion_window, the value is 2h, 8h, or unlabeled if
+    the window is unknown or does not apply. Otherwise, the value is null.
+    """
+
     line_item: Optional[str] = None
     """
     When `group_by=line_item`, this field provides the line item of the grouped
     costs result.
+    """
+
+    model: Optional[str] = None
+    """The model associated with the billed product, including purchased capacity.
+
+    This may differ from the model ID used in a request, including fine-tuned model
+    IDs. Null when line_item is null or a model association is unavailable or not
+    applicable.
     """
 
     project_id: Optional[str] = None
@@ -467,6 +524,28 @@ class DataResultOrganizationCostsResult(BaseModel):
     quantity: Optional[float] = None
     """
     When `group_by=line_item`, this field provides the quantity of the grouped costs
+    result.
+    """
+
+    quantity_unit: Optional[CostQuantityUnit] = None
+    """The unit of the `quantity` value.
+
+    If no single supported unit applies to the result, this field is `null`.
+    """
+
+    token_type: Optional[str] = None
+    """
+    The billed token category: `input`, `output`, `input_cached`,
+    `input_cache_write_30m`, `input_cache_write_12h`, or `total`. For inference
+    charges, `input` excludes separately billed cache reads and writes. For Scale
+    Tier purchases, these categories describe purchased capacity. Null when
+    line_item is null or when the category is unknown or inapplicable. Additional
+    values may be introduced in the future.
+    """
+
+    user_id: Optional[str] = None
+    """
+    When `group_by=user_id`, this field provides the user ID of the grouped costs
     result.
     """
 

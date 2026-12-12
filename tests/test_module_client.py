@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import os as _os
+import sys
+import subprocess
+from unittest.mock import patch
 
 import httpx2
 import pytest
@@ -23,7 +26,8 @@ def reset_state() -> None:
     openai.default_headers = None
     openai.default_query = None
     openai.http_client = None
-    openai.api_type = _os.environ.get("OPENAI_API_TYPE")  # type: ignore
+    # Restore the raw environment value, matching module initialization.
+    openai.api_type = _os.environ.get("OPENAI_API_TYPE")  # ty: ignore[invalid-assignment]
     openai.api_version = None
     openai.azure_endpoint = None
     openai.azure_ad_token = None
@@ -45,6 +49,24 @@ def test_base_url_option() -> None:
 
     assert openai.base_url == URL("http://foo.com")
     assert openai.completions._client.base_url == URL("http://foo.com")
+
+
+@pytest.mark.parametrize("resource", ["realtime", "responses"])
+def test_websocket_uses_current_module_base_url(resource: str) -> None:
+    openai.base_url = "https://first.invalid/v1"
+    openai.api_key = "fake-first"
+    connect = getattr(openai, resource).connect
+
+    openai.base_url = "https://second.invalid/v2"
+    openai.api_key = "fake-second"
+    options = {"model": "fake"} if resource == "realtime" else {}
+    with patch("openai.lib._websocket._connect_sync") as handshake:
+        with connect(**options):
+            pass
+
+    url = URL(handshake.call_args.args[0])
+    assert (url.scheme, url.host, url.path) == ("wss", "second.invalid", f"/v2/{resource}")
+    assert handshake.call_args.kwargs["additional_headers"]["Authorization"] == "Bearer fake-second"
 
 
 def test_timeout_option() -> None:
@@ -99,14 +121,14 @@ def test_http_client_option() -> None:
 
 
 import contextlib
-from typing import Iterator
+from typing import Generator
 
-from openai.lib.azure import AzureOpenAI
+from openai.lib.azure import AzureOpenAI, MutuallyExclusiveAuthError
 from openai.lib.bedrock import BedrockOpenAI
 
 
 @contextlib.contextmanager
-def fresh_env() -> Iterator[None]:
+def fresh_env() -> Generator[None, None, None]:
     old = _os.environ.copy()
 
     try:
@@ -185,6 +207,91 @@ def test_azure_azure_ad_token_provider_version_and_endpoint_env() -> None:
         assert isinstance(client, AzureOpenAI)
         assert client._azure_ad_token_provider is not None
         assert client._azure_ad_token_provider() == "token"
+
+
+@pytest.mark.parametrize("forced", [False, True])
+@pytest.mark.parametrize("mode", ["api_key", "azure_ad_token", "azure_ad_token_provider", "environment"])
+def test_azure_module_explicit_auth_precedence(forced: bool, mode: str) -> None:
+    requests: list[httpx2.Request] = []
+
+    def send(request: httpx2.Request) -> httpx2.Response:
+        requests.append(request)
+        return httpx2.Response(200, json={"data": []})
+
+    with fresh_env():
+        openai.api_type = "azure" if forced else None
+        _os.environ["AZURE_OPENAI_API_KEY"] = "fake-ambient-key"
+        _os.environ["AZURE_OPENAI_AD_TOKEN"] = "fake-ambient-token"
+        _os.environ["OPENAI_API_VERSION"] = "2024-02-01"
+        _os.environ["AZURE_OPENAI_ENDPOINT"] = "https://azure.test"
+        if mode == "api_key":
+            openai.api_key = "fake-selected"
+        elif mode == "azure_ad_token":
+            openai.azure_ad_token = "fake-selected"
+        elif mode == "azure_ad_token_provider":
+            openai.azure_ad_token_provider = lambda: "fake-selected"
+
+        with httpx2.Client(transport=httpx2.MockTransport(send), trust_env=False) as http_client:
+            openai.http_client = http_client
+            openai.models.list()
+            client = openai.models._client
+            assert isinstance(client, AzureOpenAI)
+            _, realtime_headers = client._configure_realtime("test-model", {})
+
+        expected = (
+            {"api-key": "fake-selected"}
+            if mode == "api_key"
+            else {"authorization": "Bearer fake-ambient-token" if mode == "environment" else "Bearer fake-selected"}
+        )
+        for headers in (requests[0].headers, realtime_headers):
+            assert {k.lower(): v for k, v in headers.items() if k.lower() in {"authorization", "api-key"}} == expected
+
+
+@pytest.mark.parametrize("forced", [False, True])
+def test_azure_module_rejects_conflicting_explicit_auth(forced: bool) -> None:
+    with fresh_env():
+        openai.api_type = "azure" if forced else None
+        openai.azure_endpoint = "https://azure.test"
+        openai.api_version = "2024-02-01"
+        openai.api_key = "fake-explicit-key"
+        openai.azure_ad_token_provider = lambda: "fake-explicit-token"
+        with pytest.raises(MutuallyExclusiveAuthError):
+            _ = openai.models._client
+
+
+def test_azure_module_import_does_not_make_ambient_token_explicit() -> None:
+    # Exercise import-time environment handling in a fresh interpreter.
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import os\n"
+            "from unittest.mock import patch\n"
+            "with patch.dict(os.environ, {\n"
+            "    'AZURE_OPENAI_AD_TOKEN': 'fake-ambient-token',\n"
+            "    'OPENAI_API_TYPE': 'azure',\n"
+            "    'OPENAI_API_VERSION': '2024-02-01',\n"
+            "    'AZURE_OPENAI_ENDPOINT': 'https://azure.test',\n"
+            "}, clear=True):\n"
+            "    import openai\n"
+            "    assert openai.azure_ad_token is None\n"
+            "    openai.api_key = 'fake-explicit-key'\n"
+            "    client = openai.models._client\n"
+            "    assert client._azure_ad_token is None\n"
+            "    assert client.api_key == 'fake-explicit-key'\n"
+            "    client.close()\n",
+        ],
+        check=True,
+    )
+
+
+def test_azure_module_preserves_provider_ambiguity() -> None:
+    with fresh_env():
+        openai.api_type = None
+        _os.environ["OPENAI_API_KEY"] = "fake-openai-key"
+        _os.environ["AZURE_OPENAI_AD_TOKEN"] = "fake-azure-token"
+        with pytest.raises(openai.OpenAIError, match="Ambiguous use of module client"):
+            _ = openai.models._client
 
 
 def test_bedrock_token_and_region_env() -> None:

@@ -14,6 +14,7 @@ from tests.utils import update_env
 from tests.respx2 import MockRouter
 from openai._types import Omit
 from openai.lib.bedrock import BedrockOpenAI, AsyncBedrockOpenAI
+from openai.types.responses import Response
 
 Client = Union[BedrockOpenAI, AsyncBedrockOpenAI]
 
@@ -317,7 +318,7 @@ def test_requires_refreshable_tokens_to_use_provider_option(client_cls: type[Cli
     with pytest.raises(OpenAIError, match="bedrock_token_provider"):
         client_cls(
             base_url="https://example.com/openai/v1",
-            api_key=lambda: "provider token",  # type: ignore[arg-type]
+            api_key=lambda: "provider token",  # ty: ignore[invalid-argument-type]
         )
 
 
@@ -555,7 +556,7 @@ def test_clearing_legacy_bearer_does_not_switch_to_aws_authentication() -> None:
             api_key="bearer token",
             http_client=httpx2.Client(transport=httpx2.MockTransport(handler), trust_env=False),
         )
-        client.api_key = None  # type: ignore[assignment]
+        client.api_key = None  # ty: ignore[invalid-assignment]
         with pytest.raises(OpenAIError, match="bearer credential must not be empty"):
             client.get("/models", cast_to=httpx2.Response)
 
@@ -711,6 +712,56 @@ def test_blank_base_url_restores_region_derived_url_provenance(client_cls: type[
         copied_client = client.with_options(base_url="").with_options(aws_region="eu-west-1")
 
     assert copied_client.base_url == URL("https://bedrock-mantle.eu-west-1.api.aws/openai/v1/")
+
+
+@pytest.mark.parametrize("client_cls", [BedrockOpenAI, AsyncBedrockOpenAI])
+@pytest.mark.parametrize("base_url", ["", "   "], ids=["empty", "whitespace"])
+def test_blank_base_url_preserves_environment_derived_region(client_cls: type[Client], base_url: str) -> None:
+    with update_env(AWS_BEDROCK_BASE_URL=Omit(), AWS_REGION="us-west-2", AWS_DEFAULT_REGION=Omit()):
+        client = (
+            make_sync_client(base_url="https://custom.example/openai/v1", api_key="token")
+            if client_cls is BedrockOpenAI
+            else make_async_client(base_url="https://custom.example/openai/v1", api_key="token")
+        )
+
+    with update_env(AWS_BEDROCK_BASE_URL=Omit(), AWS_REGION=Omit(), AWS_DEFAULT_REGION=Omit()):
+        copied_client = client.with_options(base_url=base_url)
+
+    assert copied_client.aws_region == "us-west-2"
+    assert copied_client.base_url == URL("https://bedrock-mantle.us-west-2.api.aws/openai/v1/")
+    assert copied_client._bedrock_state.uses_region_derived_base_url
+    assert not copied_client._bedrock_state.region_was_explicit
+
+
+@pytest.mark.parametrize("client_cls", [BedrockOpenAI, AsyncBedrockOpenAI])
+@pytest.mark.parametrize("base_url", ["", "   "], ids=["empty", "whitespace"])
+def test_blank_base_url_preserves_profile_derived_region_after_bearer_override(
+    client_cls: type[Client], base_url: str, tmp_path: Path
+) -> None:
+    config_path = tmp_path / "config"
+    config_path.write_text("[profile west]\nregion = us-west-2\n")
+
+    with update_env(
+        AWS_CONFIG_FILE=str(config_path),
+        AWS_PROFILE=Omit(),
+        AWS_BEARER_TOKEN_BEDROCK=Omit(),
+        AWS_BEDROCK_BASE_URL=Omit(),
+        AWS_REGION=Omit(),
+        AWS_DEFAULT_REGION=Omit(),
+    ):
+        client = (
+            make_sync_client(base_url="https://custom.example/openai/v1", aws_profile="west")
+            if client_cls is BedrockOpenAI
+            else make_async_client(base_url="https://custom.example/openai/v1", aws_profile="west")
+        )
+        copied_client = client.with_options(api_key="bearer token", base_url=base_url)
+
+    assert copied_client.aws_region == "us-west-2"
+    assert copied_client.base_url == URL("https://bedrock-mantle.us-west-2.api.aws/openai/v1/")
+    assert copied_client._bedrock_state.aws_profile is None
+    assert copied_client._bedrock_state.uses_region_derived_base_url
+    assert not copied_client._bedrock_state.region_was_explicit
+    assert not copied_client._uses_aws_auth()
 
 
 @pytest.mark.parametrize("client_cls", [BedrockOpenAI, AsyncBedrockOpenAI])
@@ -1079,7 +1130,7 @@ def test_passes_responses_features_through(respx2_mock: MockRouter) -> None:
     response = client.responses.create(
         model="gpt-4o",
         input="hello",
-        tools=[{"type": "web_search_preview"}],  # type: ignore[list-item]
+        tools=[{"type": "web_search_preview"}],
     )
 
     assert response.id == "resp_123"
@@ -1191,10 +1242,14 @@ def test_allows_sse_and_response_wrappers(respx2_mock: MockRouter) -> None:
     assert [event.type for event in events] == ["response.created"]
 
     raw_response = client.responses.with_raw_response.create(model="gpt-4o", input="hello")
-    assert raw_response.parse().id == "resp_123"
+    parsed = raw_response.parse()
+    assert isinstance(parsed, Response)
+    assert parsed.id == "resp_123"
 
     with client.responses.with_streaming_response.create(model="gpt-4o", input="hello") as response:
-        assert response.parse().id == "resp_123"
+        parsed = response.parse()
+        assert isinstance(parsed, Response)
+        assert parsed.id == "resp_123"
 
 
 def test_does_not_guard_responses_connect() -> None:

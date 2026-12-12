@@ -15,14 +15,16 @@ from ...._resource import SyncAPIResource, AsyncAPIResource
 from ...._response import to_streamed_response_wrapper, async_to_streamed_response_wrapper
 from ...._base_client import make_request_options
 from ....types.beta.responses import input_token_count_params
-from ....types.beta.beta_tool_param import BetaToolParam
-from ....types.beta.beta_response_input_item_param import BetaResponseInputItemParam
+from ....types.beta.beta_response_context_tool_param import BetaResponseContextToolParam
 from ....types.beta.responses.input_token_count_response import InputTokenCountResponse
+from ....types.beta.beta_response_context_input_item_param import BetaResponseContextInputItemParam
 
 __all__ = ["InputTokens", "AsyncInputTokens"]
 
 
 class InputTokens(SyncAPIResource):
+    """Create and manage model responses."""
+
     @cached_property
     def with_raw_response(self) -> InputTokensWithRawResponse:
         """
@@ -46,7 +48,7 @@ class InputTokens(SyncAPIResource):
         self,
         *,
         conversation: Optional[input_token_count_params.Conversation] | Omit = omit,
-        input: Union[str, Iterable[BetaResponseInputItemParam], None] | Omit = omit,
+        input: Union[str, Iterable[BetaResponseContextInputItemParam], None] | Omit = omit,
         instructions: Optional[str] | Omit = omit,
         model: Optional[str] | Omit = omit,
         parallel_tool_calls: Optional[bool] | Omit = omit,
@@ -55,7 +57,7 @@ class InputTokens(SyncAPIResource):
         reasoning: Optional[input_token_count_params.Reasoning] | Omit = omit,
         text: Optional[input_token_count_params.Text] | Omit = omit,
         tool_choice: Optional[input_token_count_params.ToolChoice] | Omit = omit,
-        tools: Optional[Iterable[BetaToolParam]] | Omit = omit,
+        tools: Optional[Iterable[BetaResponseContextToolParam]] | Omit = omit,
         truncation: Literal["auto", "disabled"] | Omit = omit,
         betas: List[Literal["responses_multi_agent=v1"]] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
@@ -77,7 +79,7 @@ class InputTokens(SyncAPIResource):
               items from this response are automatically added to this conversation after this
               response completes.
 
-          input: Text, image, or file inputs to the model, used to generate a response
+          input: The input items to count.
 
           instructions: A system (or developer) message inserted into the model's context. When used
               along with `previous_response_id`, the instructions from a previous response
@@ -87,8 +89,8 @@ class InputTokens(SyncAPIResource):
           model: Model ID used to generate the response, like `gpt-4o` or `o3`. OpenAI offers a
               wide range of models with different capabilities, performance characteristics,
               and price points. Refer to the
-              [model guide](https://platform.openai.com/docs/models) to browse and compare
-              available models.
+              [model guide](https://developers.openai.com/api/docs/models) to browse and
+              compare available models.
 
           parallel_tool_calls: Whether to allow the model to run tool calls in parallel.
 
@@ -98,28 +100,32 @@ class InputTokens(SyncAPIResource):
 
           previous_response_id: The unique ID of the previous response to the model. Use this to create
               multi-turn conversations. Learn more about
-              [conversation state](https://platform.openai.com/docs/guides/conversation-state).
+              [conversation state](https://developers.openai.com/api/docs/guides/conversation-state).
               Cannot be used in conjunction with `conversation`.
 
           reasoning: **gpt-5 and o-series models only** Configuration options for
-              [reasoning models](https://platform.openai.com/docs/guides/reasoning).
+              [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).
 
           text: Configuration options for a text response from the model. Can be plain text or
               structured JSON data. Learn more:
 
-              - [Text inputs and outputs](https://platform.openai.com/docs/guides/text)
-              - [Structured Outputs](https://platform.openai.com/docs/guides/structured-outputs)
+              - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
+              - [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
 
           tool_choice: Controls which tool the model should use, if any.
 
           tools: An array of tools the model may call while generating a response. You can
               specify which tool to use by setting the `tool_choice` parameter.
 
-          truncation: The truncation strategy to use for the model response. - `auto`: If the input to
-              this Response exceeds the model's context window size, the model will truncate
-              the response to fit the context window by dropping items from the beginning of
-              the conversation. - `disabled` (default): If the input size will exceed the
-              context window size for a model, the request will fail with a 400 error.
+          truncation: The truncation strategy to use for the model response.
+
+              - `auto`: If the input to this Response exceeds the model's context window size,
+                the model will truncate the response to fit the context window by dropping
+                items from the beginning of the conversation. On some models, trimming can
+                begin earlier because the API subtracts the model's maximum output allowance
+                from its input limit before counting tokens.
+              - `disabled` (default): If the input size will exceed the context window size
+                for a model, the request will fail with a 400 error.
 
           extra_headers: Send extra headers
 
@@ -137,10 +143,10 @@ class InputTokens(SyncAPIResource):
             "/responses/input_tokens?beta=true",
             body=maybe_transform(
                 {
+                    "model": model,
                     "conversation": conversation,
                     "input": input,
                     "instructions": instructions,
-                    "model": model,
                     "parallel_tool_calls": parallel_tool_calls,
                     "personality": personality,
                     "previous_response_id": previous_response_id,
@@ -164,6 +170,8 @@ class InputTokens(SyncAPIResource):
 
 
 class AsyncInputTokens(AsyncAPIResource):
+    """Create and manage model responses."""
+
     @cached_property
     def with_raw_response(self) -> AsyncInputTokensWithRawResponse:
         """
@@ -187,7 +195,7 @@ class AsyncInputTokens(AsyncAPIResource):
         self,
         *,
         conversation: Optional[input_token_count_params.Conversation] | Omit = omit,
-        input: Union[str, Iterable[BetaResponseInputItemParam], None] | Omit = omit,
+        input: Union[str, Iterable[BetaResponseContextInputItemParam], None] | Omit = omit,
         instructions: Optional[str] | Omit = omit,
         model: Optional[str] | Omit = omit,
         parallel_tool_calls: Optional[bool] | Omit = omit,
@@ -196,7 +204,7 @@ class AsyncInputTokens(AsyncAPIResource):
         reasoning: Optional[input_token_count_params.Reasoning] | Omit = omit,
         text: Optional[input_token_count_params.Text] | Omit = omit,
         tool_choice: Optional[input_token_count_params.ToolChoice] | Omit = omit,
-        tools: Optional[Iterable[BetaToolParam]] | Omit = omit,
+        tools: Optional[Iterable[BetaResponseContextToolParam]] | Omit = omit,
         truncation: Literal["auto", "disabled"] | Omit = omit,
         betas: List[Literal["responses_multi_agent=v1"]] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
@@ -218,7 +226,7 @@ class AsyncInputTokens(AsyncAPIResource):
               items from this response are automatically added to this conversation after this
               response completes.
 
-          input: Text, image, or file inputs to the model, used to generate a response
+          input: The input items to count.
 
           instructions: A system (or developer) message inserted into the model's context. When used
               along with `previous_response_id`, the instructions from a previous response
@@ -228,8 +236,8 @@ class AsyncInputTokens(AsyncAPIResource):
           model: Model ID used to generate the response, like `gpt-4o` or `o3`. OpenAI offers a
               wide range of models with different capabilities, performance characteristics,
               and price points. Refer to the
-              [model guide](https://platform.openai.com/docs/models) to browse and compare
-              available models.
+              [model guide](https://developers.openai.com/api/docs/models) to browse and
+              compare available models.
 
           parallel_tool_calls: Whether to allow the model to run tool calls in parallel.
 
@@ -239,28 +247,32 @@ class AsyncInputTokens(AsyncAPIResource):
 
           previous_response_id: The unique ID of the previous response to the model. Use this to create
               multi-turn conversations. Learn more about
-              [conversation state](https://platform.openai.com/docs/guides/conversation-state).
+              [conversation state](https://developers.openai.com/api/docs/guides/conversation-state).
               Cannot be used in conjunction with `conversation`.
 
           reasoning: **gpt-5 and o-series models only** Configuration options for
-              [reasoning models](https://platform.openai.com/docs/guides/reasoning).
+              [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).
 
           text: Configuration options for a text response from the model. Can be plain text or
               structured JSON data. Learn more:
 
-              - [Text inputs and outputs](https://platform.openai.com/docs/guides/text)
-              - [Structured Outputs](https://platform.openai.com/docs/guides/structured-outputs)
+              - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
+              - [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
 
           tool_choice: Controls which tool the model should use, if any.
 
           tools: An array of tools the model may call while generating a response. You can
               specify which tool to use by setting the `tool_choice` parameter.
 
-          truncation: The truncation strategy to use for the model response. - `auto`: If the input to
-              this Response exceeds the model's context window size, the model will truncate
-              the response to fit the context window by dropping items from the beginning of
-              the conversation. - `disabled` (default): If the input size will exceed the
-              context window size for a model, the request will fail with a 400 error.
+          truncation: The truncation strategy to use for the model response.
+
+              - `auto`: If the input to this Response exceeds the model's context window size,
+                the model will truncate the response to fit the context window by dropping
+                items from the beginning of the conversation. On some models, trimming can
+                begin earlier because the API subtracts the model's maximum output allowance
+                from its input limit before counting tokens.
+              - `disabled` (default): If the input size will exceed the context window size
+                for a model, the request will fail with a 400 error.
 
           extra_headers: Send extra headers
 
@@ -278,10 +290,10 @@ class AsyncInputTokens(AsyncAPIResource):
             "/responses/input_tokens?beta=true",
             body=await async_maybe_transform(
                 {
+                    "model": model,
                     "conversation": conversation,
                     "input": input,
                     "instructions": instructions,
-                    "model": model,
                     "parallel_tool_calls": parallel_tool_calls,
                     "personality": personality,
                     "previous_response_id": previous_response_id,

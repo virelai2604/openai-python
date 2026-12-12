@@ -6,16 +6,16 @@ from typing import List, Union, Iterable, Optional
 from typing_extensions import Literal, Required, Annotated, TypeAlias, TypedDict
 
 from ...._utils import PropertyInfo
-from ..beta_tool_param import BetaToolParam
 from ..beta_tool_choice_options import BetaToolChoiceOptions
 from ..beta_tool_choice_mcp_param import BetaToolChoiceMcpParam
 from ..beta_tool_choice_shell_param import BetaToolChoiceShellParam
 from ..beta_tool_choice_types_param import BetaToolChoiceTypesParam
 from ..beta_tool_choice_custom_param import BetaToolChoiceCustomParam
-from ..beta_response_input_item_param import BetaResponseInputItemParam
 from ..beta_tool_choice_allowed_param import BetaToolChoiceAllowedParam
 from ..beta_tool_choice_function_param import BetaToolChoiceFunctionParam
+from ..beta_response_context_tool_param import BetaResponseContextToolParam
 from ..beta_tool_choice_apply_patch_param import BetaToolChoiceApplyPatchParam
+from ..beta_response_context_input_item_param import BetaResponseContextInputItemParam
 from ..beta_response_conversation_param_param import BetaResponseConversationParamParam
 from ..beta_response_format_text_config_param import BetaResponseFormatTextConfigParam
 
@@ -23,6 +23,8 @@ __all__ = [
     "InputTokenCountParams",
     "Conversation",
     "Reasoning",
+    "ReasoningExperimental",
+    "ReasoningExperimentalPersistent",
     "Text",
     "ToolChoice",
     "ToolChoiceBetaSpecificProgrammaticToolCallingParam",
@@ -38,8 +40,8 @@ class InputTokenCountParams(TypedDict, total=False):
     to this conversation after this response completes.
     """
 
-    input: Union[str, Iterable[BetaResponseInputItemParam], None]
-    """Text, image, or file inputs to the model, used to generate a response"""
+    input: Union[str, Iterable[BetaResponseContextInputItemParam], None]
+    """The input items to count."""
 
     instructions: Optional[str]
     """
@@ -54,8 +56,8 @@ class InputTokenCountParams(TypedDict, total=False):
 
     OpenAI offers a wide range of models with different capabilities, performance
     characteristics, and price points. Refer to the
-    [model guide](https://platform.openai.com/docs/models) to browse and compare
-    available models.
+    [model guide](https://developers.openai.com/api/docs/models) to browse and
+    compare available models.
     """
 
     parallel_tool_calls: Optional[bool]
@@ -72,14 +74,14 @@ class InputTokenCountParams(TypedDict, total=False):
     """The unique ID of the previous response to the model.
 
     Use this to create multi-turn conversations. Learn more about
-    [conversation state](https://platform.openai.com/docs/guides/conversation-state).
+    [conversation state](https://developers.openai.com/api/docs/guides/conversation-state).
     Cannot be used in conjunction with `conversation`.
     """
 
     reasoning: Optional[Reasoning]
     """
     **gpt-5 and o-series models only** Configuration options for
-    [reasoning models](https://platform.openai.com/docs/guides/reasoning).
+    [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).
     """
 
     text: Optional[Text]
@@ -87,14 +89,14 @@ class InputTokenCountParams(TypedDict, total=False):
 
     Can be plain text or structured JSON data. Learn more:
 
-    - [Text inputs and outputs](https://platform.openai.com/docs/guides/text)
-    - [Structured Outputs](https://platform.openai.com/docs/guides/structured-outputs)
+    - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
+    - [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
     """
 
     tool_choice: Optional[ToolChoice]
     """Controls which tool the model should use, if any."""
 
-    tools: Optional[Iterable[BetaToolParam]]
+    tools: Optional[Iterable[BetaResponseContextToolParam]]
     """An array of tools the model may call while generating a response.
 
     You can specify which tool to use by setting the `tool_choice` parameter.
@@ -105,9 +107,11 @@ class InputTokenCountParams(TypedDict, total=False):
 
     - `auto`: If the input to this Response exceeds the model's context window size,
       the model will truncate the response to fit the context window by dropping
-      items from the beginning of the conversation. - `disabled` (default): If the
-      input size will exceed the context window size for a model, the request will
-      fail with a 400 error.
+      items from the beginning of the conversation. On some models, trimming can
+      begin earlier because the API subtracts the model's maximum output allowance
+      from its input limit before counting tokens.
+    - `disabled` (default): If the input size will exceed the context window size
+      for a model, the request will fail with a 400 error.
     """
 
     betas: Annotated[List[Literal["responses_multi_agent=v1"]], PropertyInfo(alias="openai-beta")]
@@ -116,9 +120,33 @@ class InputTokenCountParams(TypedDict, total=False):
 Conversation: TypeAlias = Union[str, BetaResponseConversationParamParam]
 
 
+class ReasoningExperimentalPersistent(TypedDict, total=False):
+    """
+    To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock` tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn instructions keep the existing deadline. A new user turn after a final answer starts another 24 hours.
+    """
+
+    deadline: Required[Literal["24h"]]
+    """Allow up to 24 hours for the turn, including time spent waiting for tools.
+
+    The `reasoning_deadline` item records the exact UTC cutoff.
+    """
+
+
+class ReasoningExperimental(TypedDict, total=False):
+    """Experimental reasoning capabilities."""
+
+    persistent: ReasoningExperimentalPersistent
+    """
+    To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+    tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+    instructions keep the existing deadline. A new user turn after a final answer
+    starts another 24 hours.
+    """
+
+
 class Reasoning(TypedDict, total=False):
     """
-    **gpt-5 and o-series models only** Configuration options for [reasoning models](https://platform.openai.com/docs/guides/reasoning).
+    **gpt-5 and o-series models only** Configuration options for [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).
     """
 
     context: Optional[Literal["auto", "current_turn", "all_turns"]]
@@ -138,9 +166,12 @@ class Reasoning(TypedDict, total=False):
     `xhigh`, and `max`. Reducing reasoning effort can result in faster responses and
     fewer tokens used on reasoning in a response. Not all reasoning models support
     every value. See the
-    [reasoning guide](https://platform.openai.com/docs/guides/reasoning) for
+    [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
     model-specific support.
     """
+
+    experimental: ReasoningExperimental
+    """Experimental reasoning capabilities."""
 
     generate_summary: Optional[Literal["auto", "concise", "detailed"]]
     """**Deprecated:** use `summary` instead.
@@ -172,8 +203,8 @@ class Text(TypedDict, total=False):
 
     Can be plain
     text or structured JSON data. Learn more:
-    - [Text inputs and outputs](https://platform.openai.com/docs/guides/text)
-    - [Structured Outputs](https://platform.openai.com/docs/guides/structured-outputs)
+    - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
+    - [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
     """
 
     format: BetaResponseFormatTextConfigParam
@@ -181,7 +212,7 @@ class Text(TypedDict, total=False):
 
     Configuring `{ "type": "json_schema" }` enables Structured Outputs, which
     ensures the model will match your supplied JSON schema. Learn more in the
-    [Structured Outputs guide](https://platform.openai.com/docs/guides/structured-outputs).
+    [Structured Outputs guide](https://developers.openai.com/api/docs/guides/structured-outputs).
 
     The default format is `{ "type": "text" }` with no additional options.
 

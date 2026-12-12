@@ -121,7 +121,7 @@ class FineTuningJob(BaseModel):
     """The compiled results file ID(s) for the fine-tuning job.
 
     You can retrieve the results with the
-    [Files API](https://platform.openai.com/docs/api-reference/files/retrieve-contents).
+    [Files API](https://developers.openai.com/api/reference/resources/files/methods/content).
     """
 
     seed: int
@@ -143,14 +143,14 @@ class FineTuningJob(BaseModel):
     """The file ID used for training.
 
     You can retrieve the training data with the
-    [Files API](https://platform.openai.com/docs/api-reference/files/retrieve-contents).
+    [Files API](https://developers.openai.com/api/reference/resources/files/methods/content).
     """
 
     validation_file: Optional[str] = None
     """The file ID used for validation.
 
     You can retrieve the validation results with the
-    [Files API](https://platform.openai.com/docs/api-reference/files/retrieve-contents).
+    [Files API](https://developers.openai.com/api/reference/resources/files/methods/content).
     """
 
     estimated_finish: Optional[int] = None
@@ -166,7 +166,7 @@ class FineTuningJob(BaseModel):
     """Set of 16 key-value pairs that can be attached to an object.
 
     This can be useful for storing additional information about the object in a
-    structured format, and querying for objects via API or the dashboard.
+    structured format.
 
     Keys are strings with a maximum length of 64 characters. Values are strings with
     a maximum length of 512 characters.

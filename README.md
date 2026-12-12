@@ -24,7 +24,7 @@ pip install openai
 
 The full API of this library can be found in [api.md](api.md).
 
-The primary API for interacting with OpenAI models is the [Responses API](https://platform.openai.com/docs/api-reference/responses). You can generate text from the model with the code below.
+The primary API for interacting with OpenAI models is the [Responses API](https://developers.openai.com/api/reference/resources/responses). You can generate text from the model with the code below.
 
 ```python
 import os
@@ -36,33 +36,12 @@ client = OpenAI(
 )
 
 response = client.responses.create(
-    model="gpt-5.5",
+    model="gpt-6.2-sol",
     instructions="You are a coding assistant that talks like a pirate.",
     input="How do I check if a Python object is an instance of a class?",
 )
 
 print(response.output_text)
-```
-
-The previous standard (supported indefinitely) for generating text is the [Chat Completions API](https://platform.openai.com/docs/api-reference/chat). You can use that API to generate text from the model with the code below.
-
-```python
-from openai import OpenAI
-
-client = OpenAI()
-
-completion = client.chat.completions.create(
-    model="gpt-5.5",
-    messages=[
-        {"role": "developer", "content": "Talk like a pirate."},
-        {
-            "role": "user",
-            "content": "How do I check if a Python object is an instance of a class?",
-        },
-    ],
-)
-
-print(completion.choices[0].message.content)
 ```
 
 While you can provide an `api_key` keyword argument,
@@ -85,15 +64,13 @@ client = OpenAI(
     workload_identity={
         "identity_provider_id": "idp-123",
         "service_account_id": "sa-456",
-        "provider": k8s_service_account_token_provider(
-            "/var/run/secrets/kubernetes.io/serviceaccount/token"
-        ),
+        "provider": k8s_service_account_token_provider("/var/run/secrets/kubernetes.io/serviceaccount/token"),
     },
 )
 
-response = client.chat.completions.create(
-    model="gpt-5.5",
-    messages=[{"role": "user", "content": "Hello!"}],
+response = client.responses.create(
+    model="gpt-6.2-sol",
+    input="Hello!",
 )
 ```
 
@@ -167,16 +144,75 @@ client = OpenAI(
 )
 ```
 
+#### X.509 workload identity (mutual TLS)
+
+For X.509 workload identity federation, configure the client certificate and
+server trust on an HTTPX2 client, then pass only the identity-provider and
+service-account IDs to the SDK:
+
+```python
+import os
+import ssl
+
+from openai import OpenAI, DefaultHttpx2Client
+from openai.auth import x509_workload_identity
+
+tls_context = ssl.create_default_context(
+    cafile=os.getenv("OPENAI_MTLS_CA_BUNDLE"),
+)
+tls_context.load_cert_chain(
+    certfile=os.environ["OPENAI_MTLS_CERTIFICATE_CHAIN"],
+    keyfile=os.environ["OPENAI_MTLS_PRIVATE_KEY"],
+    password=os.getenv("OPENAI_MTLS_PRIVATE_KEY_PASSWORD"),
+)
+
+client = OpenAI(
+    workload_identity=x509_workload_identity(
+        identity_provider_id=os.environ["OPENAI_IDENTITY_PROVIDER_ID"],
+        service_account_id=os.environ["OPENAI_SERVICE_ACCOUNT_ID"],
+        # refresh_buffer_seconds=120.0,
+    ),
+    http_client=DefaultHttpx2Client(
+        verify=tls_context,
+        follow_redirects=False,
+    ),
+)
+```
+
+X.509 mode defaults to `https://mtls.api.openai.com/v1` when neither `base_url`
+nor `OPENAI_BASE_URL` is set. The same configured HTTP client presents its
+certificate to the fixed mTLS token-exchange endpoint and to the API. Tokens
+are exchanged lazily, cached, and refreshed automatically. Certificate files,
+private keys, passwords, server trust, proxies, and rotation remain application
+and transport concerns.
+
+X.509 API requests require HTTPS and must stay on the configured API origin.
+The effective HTTP Host authority must match that origin.
+Provider API-key and proxy-only headers cannot be sent to the API alongside
+X.509 authentication.
+Token exchanges do not inherit API request hooks, authentication, or cookies.
+Identity settings are captured when the client is constructed; create a new
+client to change the identity. Azure clients do not support X.509 workload
+identity.
+
+For asynchronous requests, use `AsyncOpenAI` with
+`DefaultAsyncHttpx2Client`. See the complete [sync rollout-toggle
+example](examples/x509_workload_identity.py) and [async rollout-toggle
+example](examples/x509_workload_identity_async.py), which select API-key or
+X.509 authentication with the application-owned `OPENAI_AUTH_MODE`
+environment variable. X.509 workload identity currently supports HTTP APIs;
+Realtime and WebSockets are not included.
+
 ### Vision
 
 With an image URL:
 
 ```python
 prompt = "What is in this image?"
-img_url = "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/2023_06_08_Raccoon1.jpg/1599px-2023_06_08_Raccoon1.jpg"
+img_url = "https://api.nga.gov/iiif/a2e6da57-3cd1-4235-b20e-95dcaefed6c8/full/!800,800/0/default.jpg"
 
 response = client.responses.create(
-    model="gpt-5.5",
+    model="gpt-6.2-sol",
     input=[
         {
             "role": "user",
@@ -202,7 +238,7 @@ with open("path/to/image.png", "rb") as image_file:
     b64_image = base64.b64encode(image_file.read()).decode("utf-8")
 
 response = client.responses.create(
-    model="gpt-5.5",
+    model="gpt-6.2-sol",
     input=[
         {
             "role": "user",
@@ -214,6 +250,8 @@ response = client.responses.create(
     ],
 )
 ```
+
+To ask questions about a trusted local clip, see [Client-side video understanding](examples/responses/client_side_video_understanding/README.md). It shows how to return frames and audio when the Responses API requests them.
 
 ## Async usage
 
@@ -232,7 +270,7 @@ client = AsyncOpenAI(
 
 async def main() -> None:
     response = await client.responses.create(
-        model="gpt-5.5", input="Explain disestablishmentarianism to a smart five year old."
+        model="gpt-6.2-sol", input="Explain disestablishmentarianism to a smart five year old."
     )
     print(response.output_text)
 
@@ -267,15 +305,11 @@ async def main() -> None:
         api_key=os.environ.get("OPENAI_API_KEY"),  # This is the default and can be omitted
         http_client=DefaultAioHttpClient(),
     ) as client:
-        chat_completion = await client.chat.completions.create(
-            messages=[
-                {
-                    "role": "user",
-                    "content": "Say this is a test",
-                }
-            ],
-            model="gpt-5.5",
+        response = await client.responses.create(
+            model="gpt-6.2-sol",
+            input="Say this is a test",
         )
+        print(response.output_text)
 
 
 asyncio.run(main())
@@ -287,7 +321,7 @@ HTTPX2 is the default HTTP client. If you configure a custom HTTP client, transp
 
 ## Streaming responses
 
-We provide support for streaming responses using Server Side Events (SSE).
+We provide support for streaming responses using Server-Sent Events (SSE).
 
 ```python
 from openai import OpenAI
@@ -295,7 +329,7 @@ from openai import OpenAI
 client = OpenAI()
 
 stream = client.responses.create(
-    model="gpt-5.5",
+    model="gpt-6.2-sol",
     input="Write a one-sentence bedtime story about a unicorn.",
     stream=True,
 )
@@ -315,7 +349,7 @@ client = AsyncOpenAI()
 
 async def main():
     stream = await client.responses.create(
-        model="gpt-5.5",
+        model="gpt-6.2-sol",
         input="Write a one-sentence bedtime story about a unicorn.",
         stream=True,
     )
@@ -333,21 +367,24 @@ The Realtime API enables you to build low-latency, multi-modal conversational ex
 
 Under the hood the SDK uses the [`websockets`](https://websockets.readthedocs.io/en/stable/) library to manage connections.
 
+The retained `client.beta.realtime` interface does not exchange workload-identity tokens or sign Bedrock requests. A client using either method must supply its own `Authorization` settings through `default_headers` or `connect(extra_headers=...)`. Otherwise, the SDK rejects the WebSocket connection locally.
+
+Connection headers override default headers case-insensitively, and `omit` removes a header. These settings preserve the caller's header choices without enabling provider authentication. X.509 workload identity supports HTTP only. Beta WebSockets always reject X.509 clients, even with explicit headers.
+
 The Realtime API works through a combination of client-sent events and server-sent events. Clients can send events to do things like update session configuration or send text and audio inputs. Server events confirm when audio responses have completed, or when a text response from the model has been received. A full event reference can be found [here](https://platform.openai.com/docs/api-reference/realtime-client-events) and a guide can be found [here](https://platform.openai.com/docs/guides/realtime).
 
 Basic text based example:
 
 ```py
 import asyncio
-from openai import AsyncOpenAI
+from openai import AsyncOpenAI, OpenAIError
+
 
 async def main():
     client = AsyncOpenAI()
 
     async with client.realtime.connect(model="gpt-realtime-2") as connection:
-        await connection.session.update(
-            session={"type": "realtime", "output_modalities": ["text"]}
-        )
+        await connection.session.update(session={"type": "realtime", "output_modalities": ["text"]})
 
         await connection.conversation.item.create(
             item={
@@ -366,7 +403,14 @@ async def main():
                 print()
 
             elif event.type == "response.done":
+                if event.response.status != "completed":
+                    raise OpenAIError("The Realtime response did not complete")
                 break
+            elif event.type == "error":
+                raise OpenAIError("Realtime returned an error; inspect the event in your application")
+        else:
+            raise OpenAIError("Realtime disconnected before response.done")
+
 
 asyncio.run(main())
 ```
@@ -375,7 +419,9 @@ However the real magic of the Realtime API is handling audio inputs / outputs, s
 
 ### Realtime error handling
 
-Whenever an error occurs, the Realtime API will send an [`error` event](https://platform.openai.com/docs/guides/realtime-model-capabilities#error-handling) and the connection will stay open and remain usable. This means you need to handle it yourself, as _no errors are raised directly_ by the SDK when an `error` event comes in.
+For failures on connect, see [WebSocket connection errors](#websocket-connection-errors).
+Once connected, the SDK delivers [`error` events](https://platform.openai.com/docs/guides/realtime-model-capabilities#error-handling)
+to your event loop without raising an exception.
 
 ```py
 client = AsyncOpenAI()
@@ -383,12 +429,14 @@ client = AsyncOpenAI()
 async with client.realtime.connect(model="gpt-realtime-2") as connection:
     ...
     async for event in connection:
-        if event.type == 'error':
+        if event.type == "error":
             print(event.error.type)
             print(event.error.code)
             print(event.error.event_id)
             print(event.error.message)
 ```
+
+Use the [Translation session helper](docs/realtime-translation.md) to send audio, finish input, and receive final events.
 
 ## Using types
 
@@ -483,17 +531,17 @@ response = client.responses.create(
     input=[
         {
             "role": "user",
-            "content": "How much ?",
+            "content": "Return the price of a $12 item after a 25% discount as a JSON object.",
         }
     ],
-    model="gpt-5.5",
+    model="gpt-6.2-sol",
     text={"format": {"type": "json_object"}},
 )
 ```
 
 ## File uploads
 
-Request parameters that correspond to file uploads can be passed as `bytes`, or a [`PathLike`](https://docs.python.org/3/library/os.html#os.PathLike) instance or a tuple of `(filename, contents, media type)`.
+Request parameters that correspond to file uploads can be passed as `bytes`, a file-like object, a [`PathLike`](https://docs.python.org/3/library/os.html#os.PathLike) instance, or a tuple of `(filename, contents, media type)`.
 
 ```python
 from pathlib import Path
@@ -507,11 +555,27 @@ client.files.create(
 )
 ```
 
+When uploading an in-memory file-like object such as `io.BytesIO`, include a filename when the API needs the file extension to determine its format. Passing a tuple is the most explicit option:
+
+```python
+import io
+
+audio = io.BytesIO(audio_bytes)
+transcription = client.audio.transcriptions.create(
+    model="gpt-4o-transcribe",
+    file=("audio.wav", audio, "audio/wav"),
+)
+```
+
+You can also set a `.name` attribute such as `audio.name = "audio.wav"` on a mutable file-like object before passing it directly. Without a filename, multipart transports may use a generic name such as `upload`, which does not provide an audio extension for format detection.
+
 The async client uses the exact same interface. If you pass a [`PathLike`](https://docs.python.org/3/library/os.html#os.PathLike) instance, the file contents will be read asynchronously automatically.
 
 ## Webhook Verification
 
 Verifying webhook signatures is _optional but encouraged_.
+
+After verifying the signature, use the `webhook-id` header as an idempotency key to avoid processing the same event twice.
 
 For more information about webhooks, see [the API docs](https://platform.openai.com/docs/guides/webhooks).
 
@@ -591,12 +655,20 @@ if __name__ == "__main__":
 
 ## Handling errors
 
-When the library is unable to connect to the API (for example, due to network connection problems or a timeout), a subclass of `openai.APIConnectionError` is raised.
+HTTP connection failures and timeouts raise `openai.APIConnectionError` or a subclass.
 
 When the API returns a non-success status code (that is, 4xx or 5xx
 response), a subclass of `openai.APIStatusError` is raised, containing `status_code` and `response` properties.
 
-All errors inherit from `openai.APIError`.
+These exceptions inherit from `openai.APIError`.
+
+When consuming a `Stream` or `AsyncStream`, read timeouts raise `APITimeoutError`
+and other HTTPX request failures raise `APIConnectionError`. Catch these SDK
+exceptions instead of raw HTTPX exceptions; the original exception is available
+as `__cause__`. Stream consumption is not automatically retried, because replaying
+a request could duplicate output already delivered to your application.
+The Assistants event-handler helpers and raw `with_streaming_response` iterators
+retain their existing exception behavior.
 
 ```python
 import openai
@@ -628,10 +700,17 @@ Error codes are as follows:
 | 401         | `AuthenticationError`      |
 | 403         | `PermissionDeniedError`    |
 | 404         | `NotFoundError`            |
+| 409         | `ConflictError`            |
 | 422         | `UnprocessableEntityError` |
 | 429         | `RateLimitError`           |
 | >=500       | `InternalServerError`      |
 | N/A         | `APIConnectionError`       |
+
+### WebSocket connection errors
+
+When a WebSocket fails to open, v3 raises native exceptions by default.
+For the same `openai.APIError` subclasses as HTTP (the v4 default), pass
+`websocket_connection_options={"use_sdk_errors": True}` to `.connect()`.
 
 ## Request IDs
 
@@ -641,7 +720,7 @@ All object responses in the SDK provide a `_request_id` property which is added 
 
 ```python
 response = await client.responses.create(
-    model="gpt-5.5",
+    model="gpt-6.2-sol",
     input="Say 'this is a test'.",
 )
 print(response._request_id)  # req_123
@@ -658,8 +737,9 @@ methods and modules are _private_.
 import openai
 
 try:
-    completion = await client.chat.completions.create(
-        messages=[{"role": "user", "content": "Say this is a test"}], model="gpt-5.5"
+    response = await client.responses.create(
+        model="gpt-6.2-sol",
+        input="Say this is a test",
     )
 except openai.APIStatusError as exc:
     print(exc.request_id)  # req_123
@@ -668,9 +748,11 @@ except openai.APIStatusError as exc:
 
 ## Retries
 
-Certain errors are automatically retried 2 times by default, with a short exponential backoff.
+For HTTP requests, certain errors are automatically retried 2 times by default, with a short exponential backoff.
 Connection errors (for example, due to a network connectivity problem), 408 Request Timeout, 409 Conflict,
 429 Rate Limit, and >=500 Internal errors are all retried by default.
+
+Requests are retried only when their body can be safely resent.
 
 You can use the `max_retries` option to configure or disable retry settings:
 
@@ -684,16 +766,18 @@ client = OpenAI(
 )
 
 # Or, configure per-request:
-client.with_options(max_retries=5).chat.completions.create(
-    messages=[
-        {
-            "role": "user",
-            "content": "How can I get the name of the current day in JavaScript?",
-        }
-    ],
-    model="gpt-5.5",
+client.with_options(max_retries=5).responses.create(
+    model="gpt-6.2-sol",
+    input="How can I get the name of the current day in JavaScript?",
 )
 ```
+
+`max_retries` must be a non-negative integer. `0` disables retries. Use a large
+integer, such as `1000`, for a larger retry budget. Other values raise an error
+before a request is sent.
+
+Application exceptions raised by custom transports or hooks propagate unchanged,
+including task-executor cancellation signals.
 
 ## Timeouts
 
@@ -716,14 +800,9 @@ client = OpenAI(
 )
 
 # Override per-request:
-client.with_options(timeout=5.0).chat.completions.create(
-    messages=[
-        {
-            "role": "user",
-            "content": "How can I list all files in a directory using Python?",
-        }
-    ],
-    model="gpt-5.5",
+client.with_options(timeout=5.0).responses.create(
+    model="gpt-6.2-sol",
+    input="How can I list all files in a directory using Python?",
 )
 ```
 
@@ -743,7 +822,9 @@ You can enable logging by setting the environment variable `OPENAI_LOG` to `info
 $ export OPENAI_LOG=info
 ```
 
-Or to `debug` for more verbose logging.
+Or to `debug` for more verbose logging. Set it to `warning`, `error`, or `critical`
+to show only messages at that level or higher. `OPENAI_LOG` configures the `openai`
+logger; configure HTTP transport loggers separately using Python logging.
 
 ### How to tell whether `None` means `null` or missing
 
@@ -751,10 +832,10 @@ In an API response, a field may be explicitly `null`, or missing entirely; in ei
 
 ```py
 if response.my_field is None:
-  if 'my_field' not in response.model_fields_set:
-    print('Got json like {}, without a "my_field" key present at all.')
-  else:
-    print('Got json like {"my_field": null}.')
+    if "my_field" not in response.model_fields_set:
+        print('Got json like {}, without a "my_field" key present at all.')
+    else:
+        print('Got json like {"my_field": null}.')
 ```
 
 ### Accessing raw response data (e.g. headers)
@@ -765,17 +846,14 @@ The "raw" Response object can be accessed by prefixing `.with_raw_response.` to 
 from openai import OpenAI
 
 client = OpenAI()
-response = client.chat.completions.with_raw_response.create(
-    messages=[{
-        "role": "user",
-        "content": "Say this is a test",
-    }],
-    model="gpt-5.5",
+raw_response = client.responses.with_raw_response.create(
+    model="gpt-6.2-sol",
+    input="Say this is a test",
 )
-print(response.headers.get('X-My-Header'))
+print(raw_response.headers.get("X-My-Header"))
 
-completion = response.parse()  # get the object that `chat.completions.create()` would have returned
-print(completion)
+response = raw_response.parse()  # get the object that `responses.create()` would have returned
+print(response.output_text)
 ```
 
 These methods return a [`LegacyAPIResponse`](https://github.com/openai/openai-python/tree/main/src/openai/_legacy_response.py) object. This is a legacy class as we're changing it slightly in the next major version.
@@ -796,14 +874,9 @@ To stream the response body, use `.with_streaming_response` instead, which requi
 As such, `.with_streaming_response` methods return a different [`APIResponse`](https://github.com/openai/openai-python/tree/main/src/openai/_response.py) object, and the async client returns an [`AsyncAPIResponse`](https://github.com/openai/openai-python/tree/main/src/openai/_response.py) object.
 
 ```python
-with client.chat.completions.with_streaming_response.create(
-    messages=[
-        {
-            "role": "user",
-            "content": "Say this is a test",
-        }
-    ],
-    model="gpt-5.5",
+with client.responses.with_streaming_response.create(
+    model="gpt-6.2-sol",
+    input="Say this is a test",
 ) as response:
     print(response.headers.get("X-My-Header"))
 
@@ -950,9 +1023,11 @@ client = AsyncOpenAI(
 See the complete [sync HTTPX2](examples/mtls_httpx2.py) and
 [async HTTPX2](examples/mtls_httpx2_async.py) examples.
 
-The certificate-bearing HTTP client is transport-wide. Dedicate it to the
-selected mTLS origin; do not reuse it for other services or pass it through
-`with_options()` with a different `base_url`. If redirects are required, add an
+The certificate-bearing HTTP client is transport-wide. For API-key mTLS,
+dedicate it to the selected API origin; X.509 workload identity also uses the
+fixed OpenAI mTLS token-exchange origin. Do not reuse the client for unrelated
+services or pass it through `with_options()` with a different `base_url`.
+If redirects are required for API-key mTLS, add an
 HTTPX2 request hook that rejects requests whose scheme, host, or port differs
 from the configured mTLS origin before enabling `follow_redirects`.
 
@@ -969,9 +1044,9 @@ For certificate rotation, build a new `SSLContext`, HTTP client, and `OpenAI` or
 client after its in-flight requests finish. Do not assume existing TLS
 connections will renegotiate.
 
-This recipe applies to ordinary API-key HTTP traffic. It does not implement
-certificate-only X.509 workload identity, token exchange, or Realtime WebSocket
-mTLS.
+This recipe applies to ordinary API-key HTTP traffic. For certificate-backed
+token exchange, use the X.509 workload identity configuration described above.
+Realtime WebSocket mTLS is not included.
 
 ### Managing HTTP resources
 
@@ -981,53 +1056,57 @@ By default the library closes underlying HTTP connections whenever the client is
 from openai import OpenAI
 
 with OpenAI() as client:
-  # make requests here
-  ...
+    # make requests here
+    ...
 
 # HTTP client is now closed
 ```
 
-## Microsoft Azure OpenAI
-
-To use this library with [Azure OpenAI](https://learn.microsoft.com/azure/ai-services/openai/overview), use the `AzureOpenAI`
-class instead of the `OpenAI` class.
-
-> [!IMPORTANT]
-> The Azure API shape differs from the core API shape which means that the static types for responses / params
-> won't always be correct.
+For `AsyncOpenAI`, use `async with` or `await client.close()` before shutting down
+the event loop. Garbage collection cannot reliably await asynchronous cleanup.
 
 ```py
-from openai import AzureOpenAI
+import asyncio
+from openai import AsyncOpenAI
 
-# gets the API Key from environment variable AZURE_OPENAI_API_KEY
-client = AzureOpenAI(
-    # https://learn.microsoft.com/azure/ai-services/openai/reference#rest-api-versioning
-    api_version="2023-07-01-preview",
-    # https://learn.microsoft.com/azure/cognitive-services/openai/how-to/create-resource?pivots=web-portal#create-a-resource
-    azure_endpoint="https://example-endpoint.openai.azure.com",
-)
 
-completion = client.chat.completions.create(
-    model="deployment-name",  # e.g. gpt-35-instant
-    messages=[
-        {
-            "role": "user",
-            "content": "How do I output all files in a directory using Python?",
-        },
-    ],
-)
-print(completion.to_json())
+async def main() -> None:
+    async with AsyncOpenAI() as client:
+        response = await client.responses.create(model="gpt-6.2-sol", input="Say this is a test")
+        print(response.output_text)
+
+
+asyncio.run(main())
 ```
 
-In addition to the options provided in the base `OpenAI` client, the following options are provided:
+## Microsoft Azure OpenAI
+
+To use the [Azure OpenAI Responses API](https://learn.microsoft.com/azure/ai-foundry/openai/how-to/responses),
+configure the `OpenAI` client with your Azure v1 endpoint and pass your deployment name as `model`.
+
+```py
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.environ["AZURE_OPENAI_API_KEY"],
+    base_url="https://example-endpoint.openai.azure.com/openai/v1/",
+)
+
+response = client.responses.create(
+    model="deployment-name",
+    input="How do I output all files in a directory using Python?",
+)
+print(response.output_text)
+```
+
+For versioned Azure endpoints, the `AzureOpenAI` client supports these additional options:
 
 - `azure_endpoint` (or the `AZURE_OPENAI_ENDPOINT` environment variable)
 - `azure_deployment`
 - `api_version` (or the `OPENAI_API_VERSION` environment variable)
 - `azure_ad_token` (or the `AZURE_OPENAI_AD_TOKEN` environment variable)
 - `azure_ad_token_provider`
-
-An example of using the client with Microsoft Entra ID (formerly known as Azure Active Directory) can be found [here](https://github.com/openai/openai-python/blob/main/examples/azure_ad.py).
 
 ## Amazon Bedrock
 
@@ -1073,7 +1152,7 @@ client = OpenAI(
 
 You can also pass `access_key_id` and `secret_access_key`, with an optional `session_token`, or a refreshable `credential_provider` that returns botocore-compatible credentials. Explicit bearer and AWS credential options are mutually exclusive.
 
-Pass `base_url` to `bedrock(...)` or set `AWS_BEDROCK_BASE_URL` to override the derived `https://bedrock-mantle.<region>.api.aws/openai/v1` endpoint.
+Pass `base_url` to `bedrock(...)` or set `AWS_BEDROCK_BASE_URL` to override the derived `https://bedrock-mantle.<region>.api.aws/openai/v1` endpoint. Custom URLs retain Mantle signing by default; pass `endpoint="runtime"` to use Runtime signing.
 
 SigV4 requests require replayable, fully serialized request bodies. Standard JSON requests already meet this requirement, and response streaming is unaffected. Low-level one-shot request streams must be buffered before sending, or sent with bearer authentication and retries disabled.
 
@@ -1127,6 +1206,7 @@ You can determine the version that is being used at runtime with:
 
 ```py
 import openai
+
 print(openai.__version__)
 ```
 
@@ -1136,4 +1216,7 @@ Python 3.10 or higher.
 
 ## Contributing
 
-See [the contributing documentation](./CONTRIBUTING.md).
+Please share bug reports and feature requests through [GitHub issues](https://github.com/openai/openai-python/issues).
+Pull requests are limited to repository collaborators; we do not accept pull requests from non-collaborators.
+See [CONTRIBUTING.md](https://github.com/openai/openai-python/blob/main/CONTRIBUTING.md) for the contribution policy and development guide.
+For security vulnerabilities, follow [SECURITY.md](https://github.com/openai/openai-python/blob/main/SECURITY.md).

@@ -1,4 +1,4 @@
-#!/usr/bin/env -S poetry run python
+#!/usr/bin/env -S uv run python
 
 import asyncio
 
@@ -10,7 +10,7 @@ client = AsyncOpenAI()
 
 async def main() -> None:
     stream = await client.chat.completions.create(
-        model="gpt-5.5",
+        model="gpt-6.2-sol",
         messages=[
             {
                 "role": "user",
@@ -23,7 +23,7 @@ async def main() -> None:
         if not chunk.choices:
             continue
 
-        print(chunk.choices[0].delta.content, end="")
+        print(chunk.choices[0].delta.content or "", end="")
     print()
 
 
